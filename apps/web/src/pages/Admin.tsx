@@ -14,7 +14,9 @@ import {
   type AdminUser,
   type Paged,
 } from "../api";
+import { Link } from "react-router-dom";
 import { useAuth } from "../auth";
+import { UnitPage } from "../site4site/Shell";
 import { SiteOrdersAdmin } from "../components/SiteOrdersAdmin";
 import { CommentsAdmin } from "../components/CommentsAdmin";
 import { TicketsAdmin } from "../components/TicketsAdmin";
@@ -47,8 +49,14 @@ export function Admin() {
   if (user?.role !== "ADMIN") return <p className="center muted">صفحه پیدا نشد</p>;
 
   return (
-    <div className="stack">
-      <h1>پنل مدیریت</h1>
+    <UnitPage>
+      <div className="adm stack">
+      <div className="adm-head">
+        <h1>پنل مدیریت</h1>
+        <Link to="/account" className="s4-btn ghost">
+          بازگشت به حساب من
+        </Link>
+      </div>
       <div className="admin-tabs" role="tablist">
         {TABS.map((t) => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
@@ -66,7 +74,8 @@ export function Admin() {
       {tab === "sites" && <Sites />}
       {tab === "ai" && <AiUsage />}
       {tab === "waitlist" && <Waitlist />}
-    </div>
+      </div>
+    </UnitPage>
   );
 }
 

@@ -64,10 +64,18 @@ export function App() {
   if (import.meta.env.DEV && pathname === "/__snap") return <SnapPage />;
 
   // The site4site building: the home page and its units have their own frame.
-  if (/^\/(templates|about|pricing|support|contact|blog|login|account(\/(orders|tickets|profile))?)?\/?$/.test(pathname)) {
+  if (/^\/(templates|about|pricing|support|contact|blog|login|admin|account(\/(orders|tickets|profile))?)?\/?$/.test(pathname)) {
     return (
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route
+          path="/admin"
+          element={
+            <RequireAuth>
+              <Admin />
+            </RequireAuth>
+          }
+        />
         <Route path="/account" element={<Account section="home" />} />
         <Route path="/account/orders" element={<Account section="orders" />} />
         <Route path="/account/tickets" element={<Account section="tickets" />} />

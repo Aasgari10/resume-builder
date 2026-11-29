@@ -1611,3 +1611,47 @@ select {
 .so-tiers input { grid-row: span 2; align-self: center; }
 .so-tiers b small { color: var(--muted); font-weight: 400; }
 .so-tiers span { color: var(--muted); font-size: .82rem; }
+
+/* ───────── The admin panel inside the night building: the app's colours turned to night ───────── */
+.adm {
+  --bg: rgb(0 0 0 / 0.2);
+  --surface: rgb(255 255 255 / 0.04);
+  --border: rgb(255 255 255 / 0.1);
+  --text: #efe4d0;
+  --muted: #a79fbf;
+  --primary: #f4be6a;
+  --primary-text: #2b1e0e;
+  --danger: #ff9b94;
+  --success-bg: rgb(120 220 150 / 0.14);
+  --warn-bg: rgb(244 190 106 / 0.15);
+  --notice-bg: rgb(127 231 225 / 0.1);
+  color-scheme: dark;
+  margin-top: 30px;
+  color: var(--text);
+  line-height: 1.7;
+}
+.adm-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.adm h1 { font-size: 26px; }
+.adm h2 { font-size: 18px; }
+.adm .card { border-radius: 14px; }
+.adm input, .adm select, .adm textarea { background: #1b1730; border-color: var(--border); color: var(--text); }
+.adm option { background: #221d38; }
+.adm .btn { font-weight: 700; }
+.adm .btn.ghost { color: var(--primary); border-color: rgb(244 190 106 / 0.5); }
+.adm .btn.danger { color: var(--danger); border-color: rgb(255 155 148 / 0.5); }
+.adm .admin-tabs { border-color: var(--border); }
+.adm .admin-tabs button[aria-selected="true"] { color: var(--primary); }
+.adm .admin-table th, .adm .admin-table td { border-color: var(--border); }
+.adm .so-table .so-row:hover, .adm .so-table .so-row.active { background: rgb(255 255 255 / 0.06); }
+.adm .status-pill.ok, .adm .status-pill.so-ok { background: var(--success-bg); color: #b8f0c8; }
+.adm .status-pill.wait, .adm .status-pill.so-wait { background: var(--warn-bg); color: #ffe2a6; }
+.adm .status-pill.fail, .adm .status-pill.so-fail { background: rgb(255 155 148 / 0.12); color: var(--danger); }
+.adm .status-pill.so-new { background: rgb(127 231 225 / 0.14); color: #bff3ee; }
+.adm .status-pill.tk-closed { background: rgb(255 255 255 / 0.07); color: var(--muted); }
+.adm .so-lines { background: rgb(0 0 0 / 0.22); }
+.adm .so-msg { background: #2c2546; border-color: rgb(255 255 255 / 0.08); }
+.adm .so-msg.mine { background: #3b3058; border-color: rgb(244 190 106 / 0.3); }
+.adm .notice { background: var(--notice-bg); color: var(--text); }
+.adm .tk-toggle i { background: #4a4366; }
+.adm .tk-toggle.on i { background: #2f9e5b; }
+.adm a:not(.btn):not(.s4-btn) { color: var(--primary); }
