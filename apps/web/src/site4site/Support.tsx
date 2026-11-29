@@ -179,7 +179,7 @@ export function Desk({ info }: { info: SupportInfo }) {
               }}
             />
           ) : !open ? (
-            <p className="sp-hint center">یک تیکت را انتخاب کنید.</p>
+            <p className="sp-hint center sp-pick">یک تیکت را انتخاب کنید تا گفتگویش این‌جا باز شود.</p>
           ) : (
             <div className="sp-ticket">
               <div className="sp-head">

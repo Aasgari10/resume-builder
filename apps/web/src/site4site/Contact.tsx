@@ -41,7 +41,7 @@ export function Contact() {
           <b>پیگیری سفارش یا مشکل فنی دارید؟</b>
           <p>از بخش پشتیبانی تیکت بفرستید؛ پاسخ ما در حسابتان می‌ماند و هر وقت خواستید دوباره می‌بینیدش.</p>
         </div>
-        <Link to="/support" className="s4-btn dark">
+        <Link to="/support" className="s4-btn main">
           ارسال تیکت
         </Link>
       </div>

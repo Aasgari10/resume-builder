@@ -14,6 +14,7 @@ export type Unit = {
 
 /** Icon paths drawn in a 24-unit box centred on 0,0 (the same marks engraved on the building). */
 export const ICON = {
+  dashboard: "M-9 -9h7v9h-7z M2 -9h7v5h-7z M2 -1h7v10h-7z M-9 3h7v6h-7z",
   templates: "M0 -9l9 5-9 5-9-5z M-9 1l9 5 9-5 M-9 5l9 5 9-5",
   pricing: "M-9 -2v-7h7l9 9-7 7z M-5 -5h.5",
   about: "M-5 -4a5 5 0 1 1 7 4c-2 1-2 2-2 4 M0 9v.5",

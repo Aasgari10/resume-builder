@@ -22,7 +22,7 @@ function AccountLink({ className }: { className: string }) {
   const { user } = useAuth();
   return user ? (
     <Link to="/account" className={className}>
-      <Icon name="register" />
+      <Icon name="dashboard" />
       داشبورد
     </Link>
   ) : (
