@@ -5,7 +5,10 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../auth";
 import phoneArt from "./art/building-phone.svg?raw";
-import { CONTACT_LINKS, Icon, UNITS, type UnitKey } from "./units";
+import { PACKAGES } from "../packages";
+import { CONTACT, CONTACT_LINKS, Icon, UNITS, type IconName, type UnitKey } from "./units";
+
+const fa = (n: number) => n.toLocaleString("fa-IR");
 import "./site4site.css";
 
 function Logo() {
@@ -134,55 +137,87 @@ export function PageHead({ plate, title, sub, sides = true }: { plate: string; t
 }
 
 export function Footer() {
+  const reach: { icon: IconName; label: string; value: string; href: string; out?: boolean }[] = [
+    { icon: "contact", label: "تلفن", value: CONTACT.phone, href: CONTACT_LINKS.phone },
+    { icon: "whatsapp", label: "واتس‌اپ", value: CONTACT.phone, href: CONTACT_LINKS.whatsapp, out: true },
+    { icon: "telegram", label: "تلگرام", value: `@${CONTACT.telegram}`, href: CONTACT_LINKS.telegram, out: true },
+    { icon: "instagram", label: "اینستاگرام", value: CONTACT.instagram, href: CONTACT_LINKS.instagram, out: true },
+  ];
   return (
     <>
       <div className="s4-street" aria-hidden="true" />
       <footer className="s4-foot">
+        <div className="s4-foot-call">
+          <div>
+            <b>یک واحد این ساختمان می‌تواند مال شما باشد</b>
+            <p>قالب را انتخاب کنید، پنلش را امتحان کنید و سفارش بدهید؛ بقیه‌اش با ما.</p>
+          </div>
+          <div className="s4-foot-call-btns">
+            <Link to="/templates" className="s4-btn main">
+              دیدن قالب‌ها
+            </Link>
+            <Link to="/pricing" className="s4-btn ghost">
+              تعرفه‌ها
+            </Link>
+          </div>
+        </div>
+
         <div className="s4-foot-in">
           <div className="s4-foot-brand">
             <Logo />
-            <p>سایت آماده با پنل مدیریت، برای کسب‌وکارهای کوچک و بزرگ.</p>
+            <p>سایت آماده با پنل مدیریت، برای کسب‌وکارهای کوچک و بزرگ؛ از فروشگاه اینترنتی تا سامانه‌ی رزرو آنلاین.</p>
             <div className="s4-soc">
-              <a href={CONTACT_LINKS.instagram} target="_blank" rel="noopener noreferrer" aria-label="اینستاگرام">
-                <Icon name="instagram" />
-              </a>
-              <a href={CONTACT_LINKS.telegram} target="_blank" rel="noopener noreferrer" aria-label="تلگرام">
-                <Icon name="telegram" />
-              </a>
-              <a href={CONTACT_LINKS.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="واتس‌اپ">
-                <Icon name="whatsapp" />
-              </a>
-              <a href={CONTACT_LINKS.phone} aria-label="تماس تلفنی">
-                <Icon name="contact" />
-              </a>
+              {reach.map((r) => (
+                <a key={r.icon} href={r.href} aria-label={r.label} {...(r.out ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                  <Icon name={r.icon} />
+                </a>
+              ))}
             </div>
-          </div>
-          <div className="s4-foot-col">
-            <b>ساختمان</b>
-            {UNITS.slice(0, 4).map((u) => (
-              <Link key={u.key} to={u.path}>
-                {u.label}
-              </Link>
-            ))}
-          </div>
-          <div className="s4-foot-col">
-            <b>کمک</b>
-            {UNITS.slice(4).map((u) => (
-              <Link key={u.key} to={u.path}>
-                {u.label}
-              </Link>
-            ))}
-            <Link to="/account/orders">سفارش‌های من</Link>
-          </div>
-          <div className="s4-foot-col">
-            <b>اعتماد</b>
             <div className="s4-trust">
               <span>نماد اعتماد</span>
               <span>ساماندهی</span>
             </div>
           </div>
+          <div className="s4-foot-col">
+            <b>ساختمان</b>
+            {UNITS.map((u) => (
+              <Link key={u.key} to={u.path}>
+                {u.label}
+              </Link>
+            ))}
+            <Link to="/account">حساب من</Link>
+          </div>
+          <div className="s4-foot-col">
+            <b>بسته‌ها</b>
+            {PACKAGES.map((p) => (
+              <Link key={p.key} to="/pricing" className="s4-foot-pack">
+                <span>
+                  {p.kind} · {p.name}
+                </span>
+                <small>
+                  {fa(p.from)} تا {fa(p.to)} میلیون تومان
+                </small>
+              </Link>
+            ))}
+            <small className="s4-foot-note">پشتیبانی یک‌ماهه در همه‌ی بسته‌ها</small>
+          </div>
+          <div className="s4-foot-col">
+            <b>تماس مستقیم</b>
+            {reach.map((r) => (
+              <a key={r.icon} href={r.href} className="s4-foot-reach" {...(r.out ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                <Icon name={r.icon} />
+                <span>{r.label}</span>
+                <span className="ltr">{r.value}</span>
+              </a>
+            ))}
+          </div>
         </div>
-        <p className="s4-copy">© ۱۴۰۵ site4site · همه‌ی حقوق محفوظ است</p>
+        <div className="s4-copy">
+          <span>© ۱۴۰۵ site4site · همه‌ی حقوق محفوظ است</span>
+          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+            بالای ساختمان ↑
+          </button>
+        </div>
       </footer>
     </>
   );

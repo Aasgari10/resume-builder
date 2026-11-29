@@ -20,7 +20,6 @@ export function Landing() {
         </h1>
         <div className="points">
           <span>رزومه و سایت در چند دقیقه</span>
-          <span>دستیار هوشمند فارسی</span>
           <span>پرداخت ریالی و بی‌دردسر</span>
           <span>بدون برنامه‌نویسی و طراح</span>
         </div>
