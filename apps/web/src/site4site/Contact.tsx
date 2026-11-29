@@ -1,4 +1,4 @@
-// Contact (unit 32): the phone, Telegram and Instagram of site4site as three brass plates, and the way to
+// Contact (unit 32): the phone, WhatsApp, Telegram and Instagram of site4site as brass plates, and the way to
 // a written question (a support ticket).
 
 import { useEffect } from "react";
@@ -9,6 +9,7 @@ import "./pages.css";
 
 const WAYS: { icon: IconName; title: string; value: string; note: string; href: string; out?: boolean }[] = [
   { icon: "contact", title: "تلفن", value: CONTACT.phone.replace(/(\d{4})(\d{3})(\d{4})/, "$1 $2 $3"), note: "در ساعت‌های کاری جواب می‌دهیم.", href: CONTACT_LINKS.phone },
+  { icon: "whatsapp", title: "واتس‌اپ", value: CONTACT.phone.replace(/(\d{4})(\d{3})(\d{4})/, "$1 $2 $3"), note: "پیام یا تماس واتس‌اپی.", href: CONTACT_LINKS.whatsapp, out: true },
   { icon: "telegram", title: "تلگرام", value: `@${CONTACT.telegram}`, note: "پیام بدهید؛ زود جواب می‌گیرید.", href: CONTACT_LINKS.telegram, out: true },
   { icon: "instagram", title: "اینستاگرام", value: CONTACT.instagram, note: "نمونه‌کارها و خبرهای تازه.", href: CONTACT_LINKS.instagram, out: true },
 ];

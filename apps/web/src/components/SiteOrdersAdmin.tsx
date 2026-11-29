@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { getTemplate } from "@rb/templates";
 import { ApiError, api, type AdminSiteOrder, type SiteOrderStatus, type SiteOrderSummary } from "../api";
 import { formatDate } from "../format";
+import { packageLabel } from "../packages";
 import { Scaled } from "./Scaled";
 import { OrderThread, SITE_ORDER_STATUS, StatusPill } from "./siteOrders";
 
@@ -75,7 +76,7 @@ export function SiteOrdersAdmin() {
             <table className="admin-table so-table">
               <thead>
                 <tr>
-                  {["", "کد", "تاریخ", "نام", "شماره", "کسب‌وکار", "قالب", "وضعیت"].map((h, i) => (
+                  {["", "کد", "تاریخ", "نام", "شماره", "کسب‌وکار", "قالب", "بسته", "وضعیت"].map((h, i) => (
                     <th key={i}>{h}</th>
                   ))}
                 </tr>
@@ -83,7 +84,7 @@ export function SiteOrdersAdmin() {
               <tbody>
                 {data.items.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="muted center">
+                    <td colSpan={9} className="muted center">
                       سفارشی پیدا نشد.
                     </td>
                   </tr>
@@ -97,6 +98,7 @@ export function SiteOrdersAdmin() {
                     <td className="ltr">{o.phone}</td>
                     <td>{o.business ?? "—"}</td>
                     <td>{templateName(o.templateId)}</td>
+                    <td>{o.tier ? packageLabel(o.tier).split(" · ")[0] : "—"}</td>
                     <td>
                       <StatusPill status={o.status} />
                     </td>
@@ -181,6 +183,8 @@ function OrderDetail({ order, onChange, onClose }: { order: AdminSiteOrder; onCh
             <dd className="ltr">
               <a href={`tel:${order.phone}`}>{order.phone}</a>
             </dd>
+            <dt>بسته</dt>
+            <dd>{packageLabel(order.tier)}</dd>
             <dt>شماره‌ی حساب</dt>
             <dd className="ltr">{order.user.phone}</dd>
             {order.note && (

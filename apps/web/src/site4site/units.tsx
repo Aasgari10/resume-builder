@@ -50,12 +50,14 @@ export const CONTACT = {
   tel: "+989185612083",
   telegram: "Aasgari10",
   instagram: "ali_asgari2083",
+  whatsapp: "989185612083",
 };
 
 export const CONTACT_LINKS = {
   phone: `tel:${CONTACT.tel}`,
   telegram: `https://t.me/${CONTACT.telegram}`,
   instagram: `https://instagram.com/${CONTACT.instagram}`,
+  whatsapp: `https://wa.me/${CONTACT.whatsapp}`,
 };
 
 /** Menu order: what a visitor looks for first comes first. */

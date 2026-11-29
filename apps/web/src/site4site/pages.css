@@ -346,9 +346,9 @@
 .ct-way small { color: var(--muted); font-size: 13px; }
 .ct-more { margin-top: 34px; }
 @media (min-width: 1000px) {
-  .ct-ways { grid-template-columns: repeat(3, 1fr); gap: 34px; max-width: 1000px; margin: 64px auto 0; }
+  .ct-ways { grid-template-columns: repeat(4, 1fr); gap: 26px; max-width: 1160px; margin: 64px auto 0; }
   .ct-way { padding: 40px 24px; }
-  .ct-more { max-width: 1000px; margin: 56px auto 0; }
+  .ct-more { max-width: 1160px; margin: 56px auto 0; }
 }
 
 /* ───────────── Template comments ───────────── */
@@ -384,3 +384,4 @@
 .cm-admin form div, .cm-admin > div { display: flex; gap: 8px; }
 .cm-link { padding: 0; border: 0; background: none; color: var(--teal); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .cm-link.danger { color: #ff9b94; }
+.ac-tier { display: block; margin-top: 2px; color: var(--amber) !important; }

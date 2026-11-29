@@ -149,6 +149,9 @@ export function Footer() {
               <a href={CONTACT_LINKS.telegram} target="_blank" rel="noopener noreferrer" aria-label="تلگرام">
                 <Icon name="telegram" />
               </a>
+              <a href={CONTACT_LINKS.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="واتس‌اپ">
+                <Icon name="whatsapp" />
+              </a>
               <a href={CONTACT_LINKS.phone} aria-label="تماس تلفنی">
                 <Icon name="contact" />
               </a>

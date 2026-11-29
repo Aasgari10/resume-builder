@@ -477,6 +477,7 @@ model SiteOrder {
   phone         String
   business      String?
   note          String?
+  tier          SiteOrderTier? // the package chosen (orders before packages have none)
   design        Json // { data, theme } at order time
   status        SiteOrderStatus @default(NEW)
   messages      Json            @default("[]") // [{ from: "customer" | "admin", text, at }]
@@ -490,6 +491,13 @@ model SiteOrder {
 
   @@index([userId, createdAt])
   @@index([status, createdAt])
+}
+
+// The packages of the pricing page: how soon the order is taken up (4 days, 2 days, the same day).
+enum SiteOrderTier {
+  STAIRS
+  LIFT
+  BELL
 }
 
 enum SiteOrderStatus {

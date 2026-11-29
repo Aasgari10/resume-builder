@@ -12,6 +12,7 @@ import { useAuth } from "../auth";
 import { OrderThread, StatusPill } from "../components/siteOrders";
 import { TicketPill } from "../components/tickets";
 import { formatDate } from "../format";
+import { packageLabel } from "../packages";
 import { PageHead, UnitPage } from "./Shell";
 import { Desk } from "./Support";
 import "./pages.css";
@@ -244,6 +245,7 @@ function Orders() {
                   <small>
                     کد پیگیری <span className="ltr">{open.code}</span> · {formatDate(open.createdAt)}
                   </small>
+                  {open.tier && <small className="ac-tier">بسته: {packageLabel(open.tier)}</small>}
                 </div>
                 <StatusPill status={open.status} />
               </div>

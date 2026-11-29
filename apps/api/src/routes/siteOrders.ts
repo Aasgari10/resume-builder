@@ -62,6 +62,7 @@ const createBody = z.object({
   phone: z.string().trim().min(1).max(20),
   business: z.string().trim().max(120).optional(),
   note: z.string().trim().max(2000).optional(),
+  tier: z.enum(["STAIRS", "LIFT", "BELL"], { errorMap: () => ({ message: "یک بسته را انتخاب کنید" }) }),
 });
 
 /** POST /api/site-orders — orders the site shaped in the editor; returns the order with its tracking code. */
@@ -90,6 +91,7 @@ siteOrdersRouter.post(
       phone,
       business: body.business || null,
       note: body.note || null,
+      tier: body.tier,
       design: { data: resume.data, theme: resume.portfolioTheme } as Prisma.InputJsonValue,
     };
     for (let i = 0; ; i++) {

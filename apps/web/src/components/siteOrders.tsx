@@ -2,7 +2,8 @@
 // message thread used by the customer's "my orders" page, the admin's orders tab and support tickets.
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ApiError, api, type SiteOrderLine, type SiteOrderStatus, type SiteOrderSummary } from "../api";
+import { ApiError, api, type SiteOrderLine, type SiteOrderStatus, type SiteOrderSummary, type SiteOrderTier } from "../api";
+import { DEPOSIT, PACKAGES } from "../packages";
 import { useAuth } from "../auth";
 import { formatDate } from "../format";
 
@@ -105,6 +106,7 @@ export function OrderDialog({ title, save, onClose, onDone }: { title: string; s
   const [phone, setPhone] = useState(user?.phone ?? "");
   const [business, setBusiness] = useState(title);
   const [note, setNote] = useState("");
+  const [tier, setTier] = useState<SiteOrderTier | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -118,12 +120,13 @@ export function OrderDialog({ title, save, onClose, onDone }: { title: string; s
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (!tier) return setError("یک بسته را انتخاب کنید");
     setBusy(true);
     setError(null);
     try {
       const resumeId = await save();
       if (!resumeId) throw new ApiError(0, "SAVE", "طرح ذخیره نشد؛ دوباره تلاش کنید");
-      const { order } = await api.siteOrders.create({ resumeId, name, phone, business: business || undefined, note: note || undefined });
+      const { order } = await api.siteOrders.create({ resumeId, name, phone, business: business || undefined, note: note || undefined, tier });
       onDone(order);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "سفارش ثبت نشد");
@@ -150,6 +153,26 @@ export function OrderDialog({ title, save, onClose, onDone }: { title: string; s
           <span>نام کسب‌وکار</span>
           <input value={business} onChange={(e) => setBusiness(e.target.value)} maxLength={120} />
         </label>
+        <fieldset className="so-tiers">
+          <legend>بسته</legend>
+          {PACKAGES.map((p) => (
+            <label key={p.key} className={tier === p.key ? "on" : ""}>
+              <input type="radio" name="tier" value={p.key} checked={tier === p.key} onChange={() => setTier(p.key)} />
+              <b>
+                {p.name} <small>({p.kind})</small>
+              </b>
+              <span>
+                {p.from.toLocaleString("fa-IR")} تا {p.to.toLocaleString("fa-IR")} میلیون تومان · بررسی: {p.when}
+              </span>
+            </label>
+          ))}
+          <small className="muted">
+            {DEPOSIT.toLocaleString("fa-IR")} میلیون بیعانه بعد از تماس ما و توافق روی قیمت؛ باقی هنگام تحویل.{" "}
+            <a href="/pricing" target="_blank" rel="noopener">
+              جزئیات بسته‌ها
+            </a>
+          </small>
+        </fieldset>
         <label className="field">
           <span>توضیحات (اختیاری)</span>
           <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={2000} placeholder="مثلاً دامنه‌ی دلخواه، بخش‌هایی که لازم دارید یا زمان تحویل" />

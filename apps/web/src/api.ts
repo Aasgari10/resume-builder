@@ -273,6 +273,7 @@ export type ShopOrder = {
 
 /* ───────────── Site build orders ───────────── */
 
+export type SiteOrderTier = "STAIRS" | "LIFT" | "BELL";
 export type SiteOrderStatus = "NEW" | "REVIEWING" | "BUILDING" | "DELIVERED" | "CANCELED";
 export type SiteOrderLine = { from: "customer" | "admin" | "system"; text: string; at: string; status?: SiteOrderStatus };
 export type SiteOrderSummary = {
@@ -285,6 +286,7 @@ export type SiteOrderSummary = {
   phone: string;
   business: string | null;
   note: string | null;
+  tier: SiteOrderTier | null;
   status: SiteOrderStatus;
   unreadByUser: boolean;
   unreadByAdmin: boolean;
@@ -330,7 +332,7 @@ export type TemplateComment = {
   myVote: number;
 };
 export type AdminTemplateComment = TemplateComment & { phone: string };
-export type SiteOrderInput = { resumeId: string; name: string; phone: string; business?: string; note?: string };
+export type SiteOrderInput = { resumeId: string; name: string; phone: string; business?: string; note?: string; tier: SiteOrderTier };
 
 export const api = {
   requestOtp: (phone: string) =>
