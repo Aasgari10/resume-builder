@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
-import { ApiError, api } from "../api";
+import { ApiError, api, type User } from "../api";
 import { useAuth } from "../auth";
 import { PageHead, UnitPage } from "../site4site/Shell";
 import "../site4site/pages.css";
@@ -11,7 +11,11 @@ export function Login() {
   const location = useLocation();
   const redirectTo = (location.state as { from?: string } | null)?.from ?? "/account";
 
-  const [step, setStep] = useState<"phone" | "code">("phone");
+  const [step, setStep] = useState<"phone" | "code" | "name">("phone");
+  const [first, setFirst] = useState("");
+  const [last, setLast] = useState("");
+  // Signed in but without a name yet: the user is set only once the name is saved.
+  const [pending, setPending] = useState<User | null>(null);
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [devCode, setDevCode] = useState<string | null>(null);
@@ -26,7 +30,9 @@ export function Login() {
     return () => clearTimeout(t);
   }, [resendIn]);
 
-  if (user) return <Navigate to={redirectTo} replace />;
+  // A signed-in user without a name (an older account, or one who left at this step) finishes sign-up here.
+  const needsName = step === "name" || (user != null && !user.name?.trim());
+  if (user && !needsName) return <Navigate to={redirectTo} replace />;
 
   async function sendCode(e?: FormEvent) {
     e?.preventDefault();
@@ -55,6 +61,26 @@ export function Login() {
     setBusy(true);
     try {
       const r = await api.verifyOtp(phone, code);
+      if (r.user.name?.trim()) {
+        setUser(r.user);
+        navigate(redirectTo, { replace: true });
+      } else {
+        setPending(r.user);
+        setStep("name");
+      }
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "خطای ناشناخته");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveName(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      const r = await api.updateMe({ name: `${first.trim()} ${last.trim()}` });
       setUser(r.user);
       navigate(redirectTo, { replace: true });
     } catch (err) {
@@ -64,12 +90,33 @@ export function Login() {
     }
   }
 
+  const nameOk = first.trim().length >= 2 && last.trim().length >= 2;
+
   return (
     <UnitPage>
       <PageHead plate="در ورودی" title="ورود / ثبت‌نام" sub="با شماره‌ی موبایل و کد پیامکی؛ بدون رمز. اگر حساب ندارید، همین‌جا ساخته می‌شود." sides={false} />
       <div className="lg-card">
 
-      {step === "phone" ? (
+      {needsName ? (
+        <form onSubmit={saveName} className="sp-form">
+          <p className="lg-sent">
+            {pending ? "شماره‌تان تأیید شد. " : ""}برای تکمیل ثبت‌نام، نام و نام خانوادگی‌تان را بنویسید.
+          </p>
+          <div className="lg-names">
+            <label>
+              <span>نام</span>
+              <input value={first} onChange={(e) => setFirst(e.target.value)} autoComplete="given-name" maxLength={40} minLength={2} required autoFocus />
+            </label>
+            <label>
+              <span>نام خانوادگی</span>
+              <input value={last} onChange={(e) => setLast(e.target.value)} autoComplete="family-name" maxLength={40} minLength={2} required />
+            </label>
+          </div>
+          <button className="s4-btn main" disabled={busy || !nameOk}>
+            {busy ? "در حال ذخیره…" : "تکمیل ثبت‌نام"}
+          </button>
+        </form>
+      ) : step === "phone" ? (
         <form onSubmit={sendCode} className="sp-form">
           <label>
             <span>شماره موبایل</span>

@@ -40,6 +40,8 @@ export function Account({ section }: { section: Section }) {
 
   if (loading) return <UnitPage>{null}</UnitPage>;
   if (!user) return <Navigate to="/login" replace state={{ from: pathname + search }} />;
+  // Sign-up is finished only with a first and last name.
+  if (!user.name?.trim()) return <Navigate to="/login" replace state={{ from: pathname + search }} />;
 
   return (
     <UnitPage>
@@ -379,7 +381,7 @@ function Profile() {
     <form className="sp-form ac-profile" onSubmit={save}>
       <label>
         <span>نام و نام خانوادگی</span>
-        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" />
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" required minLength={5} />
       </label>
       <label>
         <span>شماره‌ی موبایل</span>

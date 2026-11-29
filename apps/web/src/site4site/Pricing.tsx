@@ -1,5 +1,5 @@
-// Pricing: three packages that build the same site and differ only in how soon the order is
-// taken up; what every package includes; how the final price is set; the steps; common questions.
+// Pricing: three packages that build the same site and differ only in how soon work on the project
+// starts; what every package includes; how the final price is set; the steps; common questions.
 
 import { useEffect, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
@@ -21,14 +21,14 @@ const INCLUDED = [
 const STEPS = [
   { t: "قالب را انتخاب کنید", s: "هر قالب را با پنل مدیریتش امتحان کنید." },
   { t: "سفارش و بسته", s: "سفارش را ثبت کنید و بسته‌ی دلخواه را انتخاب کنید." },
-  { t: "تماس ما", s: `در زمان بسته‌تان تماس می‌گیریم، قیمت قطعی را می‌گوییم و ${fa(DEPOSIT)} میلیون بیعانه پرداخت می‌شود.` },
+  { t: "تماس و شروع کار", s: `تماس می‌گیریم، قیمت قطعی را می‌گوییم و ${fa(DEPOSIT)} میلیون بیعانه پرداخت می‌شود؛ ساخت در زمان بسته‌تان شروع می‌شود.` },
   { t: "تحویل", s: "سایت را تحویل می‌گیرید، باقی مبلغ را می‌پردازید و یک ماه پشتیبانی دارید." },
 ];
 
 const FAQ = [
   {
     q: "فرق بسته‌ها فقط در زمان است؟",
-    a: "بله. سایتی که می‌سازیم و کیفیت کار در هر سه بسته یکی است؛ فرقشان در این است که سفارش شما چقدر زود به دست ما می‌رسد و کار شروع می‌شود.",
+    a: "بله. سفارش همه همان لحظه به دست ما می‌رسد و سایتی که می‌سازیم و کیفیت کار در هر سه بسته یکی است؛ فرقشان فقط این است که کار روی پروژه‌ی شما چقدر زود شروع می‌شود.",
   },
   {
     q: "قیمت دقیق چطور مشخص می‌شود؟",
@@ -51,7 +51,7 @@ export function Pricing() {
   }, []);
   return (
     <UnitPage current="pricing">
-      <PageHead plate={u.plate} title="تعرفه‌ها" sub="فرق بسته‌ها فقط این است که چقدر زود سراغتان می‌آییم." />
+      <PageHead plate={u.plate} title="تعرفه‌ها" sub="فرق بسته‌ها فقط این است که کار چقدر زود شروع می‌شود." />
 
       <div className="pr-cards">
         {PACKAGES.map((p) => (
@@ -71,7 +71,7 @@ export function Pricing() {
               <span>میلیون تومان</span>
             </p>
             <p className="pr-when">
-              بررسی سفارش: <b>{p.when}</b>
+              شروع کار: <b>{p.when}</b>
             </p>
             <p className="pr-note">{p.note}</p>
             <Link to="/templates" className="s4-btn main">
