@@ -335,6 +335,22 @@ function Post({ post, more, count, onCount }: { post: BlogPost; more: BlogCard[]
             <a href="#comments" className="bl-jump">
               {count ? `${fa(count)} نظر` : "نظر بدهید"} ↓
             </a>
+            {more.length > 0 && (
+              <nav className="bl-fresh" aria-label="نوشته‌های تازه">
+                <b>نوشته‌های تازه</b>
+                {more.map((p) => (
+                  <Link key={p.slug} to={`/blog/${encodeURIComponent(p.slug)}`}>
+                    <span className="th">
+                      <Cover p={p} />
+                    </span>
+                    <span className="tx">
+                      <span>{p.title}</span>
+                      <small>{fa(p.minutes)} دقیقه مطالعه</small>
+                    </span>
+                  </Link>
+                ))}
+              </nav>
+            )}
           </aside>
 
           <div className="bl-main">

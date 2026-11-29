@@ -320,7 +320,7 @@ function Showcase({ items, wide, onOrder, onPreview }: { items: Meta[]; wide: bo
             </div>
           </>
         )}
-        <div className="tp-hero" key={m.t.id}>
+        <div className="tp-hero" key={m.t.id} role="link" tabIndex={0} aria-label={`امتحان و سفارش ${m.title}`} onClick={() => onOrder(m)} onKeyDown={(e) => e.key === "Enter" && onOrder(m)}>
           <span className="tp-new">تازه</span>
           {wide && (
             <div className="tp-lap">
@@ -399,7 +399,15 @@ function Frame({
 }) {
   return (
     <article className="tp-art">
-      <div className={`tp-frame ${phone ? "ph" : ""}`}>
+      {/* the picture itself opens the template, like the main button under it */}
+      <div
+        className={`tp-frame ${phone ? "ph" : ""}`}
+        role="link"
+        tabIndex={0}
+        aria-label={`امتحان و سفارش ${m.title}`}
+        onClick={onOrder}
+        onKeyDown={(e) => e.key === "Enter" && onOrder()}
+      >
         {isNew && <span className="tp-new">تازه</span>}
         {snapOf(m.t, 1280) ? (
           <div className="tp-mat">
@@ -416,7 +424,16 @@ function Frame({
         )}
         {wide && (
           <>
-            <button type="button" className="tp-phb" aria-pressed={phone} aria-label={`نسخه‌ی گوشی ${m.title}`} onClick={onPhone}>
+            <button
+              type="button"
+              className="tp-phb"
+              aria-pressed={phone}
+              aria-label={`نسخه‌ی گوشی ${m.title}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onPhone();
+              }}
+            >
               <Icon name="phone" />
             </button>
             {phone && (
