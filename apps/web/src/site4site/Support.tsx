@@ -1,4 +1,4 @@
-// Support (unit 31): the rules of sending a ticket, then the customer's support desk: their tickets, a
+// Support: the rules of sending a ticket, then the customer's support desk: their tickets, a
 // form for a new one and the conversation with the team. Signing in is needed to send a ticket; the
 // admin can stop new tickets from the panel, and open ones carry on.
 

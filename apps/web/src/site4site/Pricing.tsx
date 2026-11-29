@@ -1,4 +1,4 @@
-// Pricing (unit 22): three packages that build the same site and differ only in how soon the order is
+// Pricing: three packages that build the same site and differ only in how soon the order is
 // taken up; what every package includes; how the final price is set; the steps; common questions.
 
 import { useEffect, type CSSProperties } from "react";

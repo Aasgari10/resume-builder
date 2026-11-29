@@ -579,3 +579,21 @@ model TemplateCommentVote {
 
   @@id([commentId, userId])
 }
+
+// ───────────── Blog ─────────────
+
+// A post on the site4site blog, written by an admin in the panel. Drafts are seen only in the panel.
+model BlogPost {
+  id          String    @id @default(cuid())
+  slug        String    @unique // the address: /blog/<slug>
+  title       String
+  summary     String
+  body        String // plain text: paragraphs split by blank lines, "## " starts a heading
+  coverUrl    String?
+  published   Boolean   @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([published, publishedAt])
+}

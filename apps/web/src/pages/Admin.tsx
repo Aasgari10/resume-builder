@@ -18,17 +18,19 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../auth";
 import { UnitPage } from "../site4site/Shell";
 import { SiteOrdersAdmin } from "../components/SiteOrdersAdmin";
+import { BlogAdmin } from "../components/BlogAdmin";
 import { CommentsAdmin } from "../components/CommentsAdmin";
 import { TicketsAdmin } from "../components/TicketsAdmin";
 import { formatToman } from "../format";
 
-type Tab = "overview" | "siteOrders" | "tickets" | "comments" | "orders" | "users" | "templates" | "sites" | "ai" | "waitlist";
+type Tab = "overview" | "siteOrders" | "tickets" | "comments" | "blog" | "orders" | "users" | "templates" | "sites" | "ai" | "waitlist";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "overview", label: "نمای کلی" },
   { id: "siteOrders", label: "سفارش سایت" },
   { id: "tickets", label: "تیکت‌ها" },
   { id: "comments", label: "نظرها" },
+  { id: "blog", label: "بلاگ" },
   { id: "orders", label: "پرداخت‌ها" },
   { id: "users", label: "کاربران" },
   { id: "templates", label: "قالب‌ها" },
@@ -68,6 +70,7 @@ export function Admin() {
       {tab === "siteOrders" && <SiteOrdersAdmin />}
       {tab === "tickets" && <TicketsAdmin />}
       {tab === "comments" && <CommentsAdmin />}
+      {tab === "blog" && <BlogAdmin />}
       {tab === "orders" && <Orders />}
       {tab === "users" && <Users />}
       {tab === "templates" && <Templates />}

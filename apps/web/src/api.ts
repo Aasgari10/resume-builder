@@ -332,6 +332,10 @@ export type TemplateComment = {
   myVote: number;
 };
 export type AdminTemplateComment = TemplateComment & { phone: string };
+export type BlogCard = { slug: string; title: string; summary: string; coverUrl: string | null; publishedAt: string | null; minutes: number };
+export type BlogPost = BlogCard & { body: string };
+export type AdminBlogPost = { id: string; slug: string; title: string; summary: string; body: string; coverUrl: string | null; published: boolean; publishedAt: string | null; createdAt: string; updatedAt: string };
+export type BlogInput = { title: string; slug?: string; summary: string; body: string; coverUrl?: string | null; published: boolean };
 export type SiteOrderInput = { resumeId: string; name: string; phone: string; business?: string; note?: string; tier: SiteOrderTier };
 
 export const api = {
@@ -445,6 +449,15 @@ export const api = {
     list: () => request<{ orders: SiteOrderSummary[]; unread: number }>("GET", "/site-orders"),
     get: (id: string) => request<{ order: SiteOrder }>("GET", `/site-orders/${encodeURIComponent(id)}`),
     send: (id: string, text: string) => request<{ order: SiteOrder }>("POST", `/site-orders/${encodeURIComponent(id)}/messages`, { text }),
+  },
+
+  blog: {
+    list: () => request<{ posts: BlogCard[] }>("GET", "/blog"),
+    get: (slug: string) => request<{ post: BlogPost; more: BlogCard[] }>("GET", `/blog/${encodeURIComponent(slug)}`),
+    adminList: () => request<{ posts: AdminBlogPost[] }>("GET", "/admin/blog"),
+    create: (body: BlogInput) => request<{ post: AdminBlogPost }>("POST", "/admin/blog", body),
+    save: (id: string, body: BlogInput) => request<{ post: AdminBlogPost }>("PUT", `/admin/blog/${encodeURIComponent(id)}`, body),
+    remove: (id: string) => request<{ ok: true }>("DELETE", `/admin/blog/${encodeURIComponent(id)}`),
   },
 
   comments: {

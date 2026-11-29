@@ -1,4 +1,4 @@
-// Contact (unit 32): the phone, WhatsApp, Telegram and Instagram of site4site as brass plates, and the way to
+// Contact: the phone, WhatsApp, Telegram and Instagram of site4site as brass plates, and the way to
 // a written question (a support ticket).
 
 import { useEffect } from "react";
