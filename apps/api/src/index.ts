@@ -64,7 +64,7 @@ app.use("/api/admin/template-comments", adminTemplateCommentsRouter);
 app.use("/api/blog", blogRouter);
 app.use("/api/admin/blog", adminBlogRouter);
 app.use("/api/admin", adminRouter);
-app.use("/api/assistant", assistantRouter);
+if (env.aiEnabled) app.use("/api/assistant", assistantRouter);
 app.use("/api/uploads", uploadsRouter);
 app.use("/api/waitlist", waitlistRouter);
 
@@ -91,6 +91,6 @@ app.listen(env.port, () => {
   console.log(`✅ API ready: http://localhost:${env.port}/api/health`);
   if (env.otpDevEcho) console.log("ℹ️  Dev mode: login codes are printed here and returned by the API");
   console.log(`💳 Payments: ${env.payment.provider}${env.payment.provider === "zarinpal" && env.payment.sandbox ? " (sandbox)" : ""}`);
-  console.log(`🤖 AI assistant: ${env.ai.provider === "openai" ? env.ai.model : env.ai.provider}`);
+  console.log(`🤖 AI assistant: ${env.aiEnabled ? (env.ai.provider === "openai" ? env.ai.model : env.ai.provider) : "off (AI_ENABLED is not true)"}`);
   if (env.rootDomain) console.log(`🌐 Sites: http://<subdomain>.${env.rootDomain}:${env.port}`);
 });

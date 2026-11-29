@@ -21,7 +21,6 @@ export const STYLE_FILTERS: { key: string; label: string; icon: IconName }[] = [
 
 const SOON: { label: string; icon: IconName }[] = [
   { label: "نامه‌ی همکاری", icon: "mail" },
-  { label: "بررسی رزومه با هوش مصنوعی", icon: "sparkles" },
   { label: "ساخت از روی رزومه‌ی قدیمی", icon: "upload" },
 ];
 

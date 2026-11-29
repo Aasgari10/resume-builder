@@ -15,7 +15,6 @@ export function SiteHeader() {
       <Link to="/soon/site">سایت‌ساز</Link>
       <Link to="/soon/shop">فروشگاه‌ساز</Link>
       <Link to="/resume">قالب‌ها</Link>
-      <Link to="/resume">دستیار هوشمند</Link>
       <span className="sep" />
       <Link to="/soon/business">برای کسب‌وکارها</Link>
       <Link to="/soon/pricing">قیمت‌ها</Link>

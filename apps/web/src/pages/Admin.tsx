@@ -22,6 +22,7 @@ import { BlogAdmin } from "../components/BlogAdmin";
 import { CommentsAdmin } from "../components/CommentsAdmin";
 import { TicketsAdmin } from "../components/TicketsAdmin";
 import { formatToman } from "../format";
+import { AI_ENABLED } from "../features";
 
 type Tab = "overview" | "siteOrders" | "tickets" | "comments" | "blog" | "orders" | "users" | "templates" | "sites" | "ai" | "waitlist";
 
@@ -35,7 +36,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "users", label: "کاربران" },
   { id: "templates", label: "قالب‌ها" },
   { id: "sites", label: "سایت‌ها" },
-  { id: "ai", label: "هوش مصنوعی" },
+  ...(AI_ENABLED ? [{ id: "ai" as const, label: "هوش مصنوعی" }] : []),
   { id: "waitlist", label: "صف انتظار" },
 ];
 
@@ -75,7 +76,7 @@ export function Admin() {
       {tab === "users" && <Users />}
       {tab === "templates" && <Templates />}
       {tab === "sites" && <Sites />}
-      {tab === "ai" && <AiUsage />}
+      {AI_ENABLED && tab === "ai" && <AiUsage />}
       {tab === "waitlist" && <Waitlist />}
       </div>
     </UnitPage>

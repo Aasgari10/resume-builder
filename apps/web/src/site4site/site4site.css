@@ -80,7 +80,8 @@
   .s4-sub { font-size: 16px; }
   .s4-head-prog, .s4-head-neon { position: absolute; bottom: -6px; display: block; pointer-events: none; }
   /* close beside the title, not out at the page edges */
-  .s4-head-prog { right: calc(50% + 235px); height: 240px; } .s4-head-neon { left: calc(50% + 250px); height: 250px; }
+  /* the desk is wider than the sign, so the programmer sits nearer the middle to look as far from it */
+  .s4-head-prog { right: calc(50% + 210px); height: 222px; } .s4-head-neon { left: calc(50% + 250px); height: 250px; }
   .s4-head-prog svg, .s4-head-neon svg { height: 100%; width: auto; }
 }
 .s4 .label { font-weight: 700; fill: #fbebd8; }
@@ -100,19 +101,36 @@
 
 /* ── sidewalk and footer ── */
 .s4-street { height: 34px; background: repeating-linear-gradient(90deg, transparent 0 88px, rgb(0 0 0 / 0.25) 88px 90px), linear-gradient(#4a4560, #3b3750); border-top: 7px solid #6a6480; }
-.s4-foot { background: #14111f; color: var(--soft); }
-.s4-foot-in { display: grid; gap: 26px; max-width: 1160px; margin: 0 auto; padding: 30px 20px; }
-.s4-foot-brand p { margin: 8px 0 14px; max-width: 320px; color: var(--muted); font-size: 13.5px; line-height: 1.9; }
+.s4-foot { position: relative; background: radial-gradient(60% 120px at 50% 0, rgb(244 190 106 / 0.08), transparent), #14111f; color: var(--soft); }
+.s4-foot-call { display: grid; gap: 16px; max-width: 1080px; margin: 0 auto; padding: 26px 20px; border-bottom: 1px solid rgb(255 255 255 / 0.06); }
+.s4-foot-call b { color: #fbebd8; font-size: 18px; }
+.s4-foot-call p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+.s4-foot-call-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.s4-foot-in { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 20px; max-width: 1160px; margin: 0 auto; padding: 30px 20px; }
+.s4-foot-brand, .s4-foot-col:last-child { grid-column: 1 / -1; }
+.s4-foot-brand p { margin: 10px 0 16px; max-width: 330px; color: var(--muted); font-size: 13.5px; line-height: 1.9; }
 .s4-soc { display: flex; gap: 10px; }
-.s4-soc a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-soft); }
-.s4-foot-col { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
-.s4-foot-col b { color: #f4e9d6; font-size: 15px; }
-.s4-foot-col a { color: var(--muted); } .s4-foot-col a:hover { color: var(--amber); }
-.s4-trust { display: flex; gap: 10px; }
-.s4-trust span { display: grid; place-items: center; width: 84px; height: 94px; border-radius: 10px; background: var(--paper); color: #6e6478; font-size: 11.5px; font-weight: 700; text-align: center; }
-.s4-copy { margin: 0; padding: 14px; text-align: center; font-size: 12.5px; color: #7b7395; border-top: 1px solid rgb(255 255 255 / 0.05); }
+.s4-soc a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-soft); color: var(--soft); transition: color .2s, border-color .2s, box-shadow .2s; }
+.s4-soc a:hover { color: var(--amber); border-color: var(--amber); box-shadow: 0 0 14px rgb(244 190 106 / 0.25); }
+.s4-foot-col { display: flex; flex-direction: column; gap: 11px; font-size: 14px; }
+.s4-foot-col b { position: relative; margin-bottom: 4px; padding-bottom: 10px; color: #f4e9d6; font-size: 15px; }
+.s4-foot-col b::after { content: ""; position: absolute; bottom: 0; right: 0; width: 26px; height: 2px; border-radius: 2px; background: var(--amber); box-shadow: 0 0 8px rgb(244 190 106 / 0.6); }
+.s4-foot-col a { color: var(--muted); transition: color .2s; } .s4-foot-col a:hover { color: var(--amber); }
+.s4-foot-pack { display: flex; flex-direction: column; gap: 2px; }
+.s4-foot-pack small { color: #8f86a8; font-size: 12.5px; }
+.s4-foot-note { margin-top: 2px; padding: 6px 10px; width: fit-content; border-radius: 8px; border: 1px dashed rgb(127 231 225 / 0.35); color: #bff3ee; font-size: 12px; }
+.s4-foot-reach { display: grid; grid-template-columns: 18px auto 1fr; align-items: center; gap: 8px; }
+.s4-foot-reach svg { width: 18px; height: 18px; }
+.s4-foot-reach .ltr { justify-self: end; color: #b9b0cf; font-size: 13px; }
+.s4-trust { display: flex; gap: 10px; margin-top: 18px; }
+.s4-trust span { display: grid; place-items: center; width: 76px; height: 84px; border-radius: 10px; background: var(--paper); color: #6e6478; font-size: 11px; font-weight: 700; text-align: center; }
+.s4-copy { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; max-width: 1160px; margin: 0 auto; padding: 16px 20px; font-size: 12.5px; color: #7b7395; border-top: 1px solid rgb(255 255 255 / 0.05); }
+.s4-copy button { border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; } .s4-copy button:hover { color: var(--amber); }
 @media (min-width: 760px) {
-  .s4-foot-in { grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 40px; padding: 46px 40px 30px; }
+  .s4-foot-call { grid-template-columns: 1fr auto; align-items: center; padding: 34px 40px; }
+  .s4-foot-in { grid-template-columns: 1.5fr 1fr 1.1fr 1.3fr; gap: 40px; padding: 42px 40px 34px; }
+  .s4-foot-brand, .s4-foot-col:last-child { grid-column: auto; }
+  .s4-copy { padding: 16px 40px; }
   .s4-street { height: 46px; border-top-width: 8px; }
 }
 

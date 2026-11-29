@@ -352,16 +352,11 @@ function Showcase({ items, wide, onOrder, onPreview }: { items: Meta[]; wide: bo
           </>
         )}
       </div>
+      {/* the front of the stand: the name is set into it, so it reads as part of the display */}
       <div className="tp-card">
         <div className="t">
           <b>{m.title}</b>
-          <span className="s4-tag">{CATEGORIES.find((c) => c.key === m.category)!.label}</span>
-        </div>
-        <small>{m.kind}</small>
-        <div className="tp-feats">
-          {m.features.map((f) => (
-            <span key={f}>{f}</span>
-          ))}
+          <small>{m.kind}</small>
         </div>
         <div className="tp-acts">
           <button type="button" className="s4-btn ghost" onClick={() => onPreview(m)}>
@@ -371,11 +366,11 @@ function Showcase({ items, wide, onOrder, onPreview }: { items: Meta[]; wide: bo
             امتحان و سفارش
           </button>
         </div>
-        <div className="tp-dots">
-          {items.map((it, k) => (
-            <button key={it.t.id} type="button" aria-label={it.title} aria-current={k === ((i % n) + n) % n} onClick={() => setI(k)} />
-          ))}
-        </div>
+      </div>
+      <div className="tp-dots">
+        {items.map((it, k) => (
+          <button key={it.t.id} type="button" aria-label={it.title} aria-current={k === ((i % n) + n) % n} onClick={() => setI(k)} />
+        ))}
       </div>
     </section>
   );

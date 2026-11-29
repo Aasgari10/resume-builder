@@ -62,6 +62,8 @@ export const env = {
   appUrl: (process.env.APP_URL?.trim() || "http://localhost:5173").replace(/\/+$/, ""),
   payment: paymentConfig(),
   ai: aiConfig(),
+  // The AI assistant is switched off unless AI_ENABLED=true: its routes answer 404 and nothing calls the model.
+  aiEnabled: process.env.AI_ENABLED === "true",
   port: Number(process.env.PORT ?? 4000),
   sessionSecret: sessionSecret(),
   // Outside production, return the OTP code in the API response so login works without SMS.

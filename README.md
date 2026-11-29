@@ -17,7 +17,7 @@ Persian (RTL) first resume and website builder, with English support. Users writ
 
 - **10 printable resume layouts** and **29 website templates**, 18 of them for businesses (shops, cafe, restaurant, salon, clinic, gym, studio, guest house and more), all right-to-left and responsive.
 - **Click-to-edit sites:** texts and pictures are edited directly on the page; every page, section and optional field can be switched off.
-- **AI appearance assistant:** users restyle their site with a Persian sentence; the model returns a JSON theme patch that is validated with Zod and corrected for WCAG contrast (see [AI appearance assistant](#ai-appearance-assistant)).
+- **AI appearance assistant (switched off for now):** users restyle their site with a Persian sentence; the model returns a JSON theme patch that is validated with Zod and corrected for WCAG contrast (see [AI appearance assistant](#ai-appearance-assistant)).
 - **Business tools:** shop with cart, checkout, coupons and orders; online booking with capacity (per service, room, hour or night); visitor accounts; a management panel with inbox, calendar and reports; a demo mode with reset.
 - **Publishing:** server-rendered pages with a strict Content Security Policy, SEO metadata, subdomains, and payments for premium templates.
 - **site4site storefront:** a night-time building whose windows are the site's units: a template catalog (pictures, live previews, comments with likes and answers from the team), pricing packages, support tickets, contact, a blog, a customer dashboard (`/account`) and the admin panel (`/admin`).
@@ -230,6 +230,8 @@ In catalog mode customers do not publish themselves: they shape a template in th
 The body is plain text: blank lines split paragraphs, `## ` starts a heading and `- ` a list item.
 
 ### AI appearance assistant
+
+> **Switched off for now.** The editor, the admin panel and the pages show nothing about it, and the `/api/assistant` routes answer 404. To turn it back on, set `AI_ENABLED=true` for the API and `AI_ENABLED = true` in `apps/web/src/features.ts`.
 
 Users restyle their site with a Persian sentence ("رسمی‌ترش کن"). The model is not trained; it follows instructions and returns a JSON **theme patch** limited to colors, fonts, text size, spacing, corner radius, section order, visibility and headings. The patch is validated with Zod, cannot change the template or content, and text colors are corrected when contrast is too low (WCAG ratios).
 

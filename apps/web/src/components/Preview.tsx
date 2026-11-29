@@ -10,6 +10,7 @@ import { newId } from "./editor/list";
 import { EditPopover, type EditTarget } from "./site-edit/EditPopover";
 import { PreviewGuard } from "./PreviewGuard";
 import { SitePanel, type PanelTab } from "./site-edit/SitePanel";
+import { AI_ENABLED } from "../features";
 import { getAt, isItemPath, removeItem, setAt } from "./site-edit/paths";
 import { SiteInbox } from "./shop/SiteInbox";
 import { ShopManager } from "./shop/ShopManager";
@@ -88,7 +89,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
   // In full-screen view the bar hides behind a small button.
   const [barOpen, setBarOpen] = useState(false);
   useEffect(() => setBarOpen(false), [full]);
-  const [panel, setPanel] = useState(true);
+  const [panel, setPanel] = useState(AI_ENABLED);
   const [tab, setTab] = useState<PanelTab>("assistant");
   const [target, setTarget] = useState<EditTarget | null>(null);
   const [device, setDevice] = useState<Device>("desktop");
@@ -344,6 +345,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
           ویرایش
           <i aria-hidden="true" />
         </button>
+        {AI_ENABLED && (
         <button
           type="button"
           className="ws-chip"
@@ -354,6 +356,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
           {icon("M4 4.5h16v15H4z M9.5 4.5v15 M6 8h1.5 M6 11h1.5")}
           دستیار
         </button>
+        )}
         {site.shop && (
           <button type="button" className="ws-chip" title={site.stay ? "مدیریت اقامتگاه: رزروها، اتاق‌ها، خدمات اضافه، کدهای تخفیف و بلاگ" : site.rental ? "مدیریت استودیو: رزروها، ساعت کاری، استودیوها، خدمات و بلاگ" : site.escape ? "مدیریت اتاق فرار: رزروها، سانس‌ها، اتاق‌ها و بلاگ" : site.clinic ? "مدیریت مطب: نوبت‌ها، ساعت کاری، تعرفه‌ها، رویدادها و بلاگ" : site.studio ? "مدیریت آتلیه: پیام‌ها و رزروها، پکیج‌ها، تیم، بلاگ" : site.services ? "مدیریت سایت: خدمات، فروشگاه، سفارش‌ها و بلاگ" : site.menu && site.sells ? "مدیریت سایت: منو، فروشگاه، سفارش‌ها و QR کد" : site.menu ? "مدیریت سایت: منو، QR کد و محتوای صفحه‌ها" : site.gym ? "مدیریت باشگاه: رزرو کلاس‌ها، برنامه‌ی هفتگی، اشتراک‌ها، فروشگاه، رویدادها و بلاگ" : site.cake ? "مدیریت شیرینی‌پزی: سفارش‌ها، کیک‌های سفارشی، محصولات، کدهای تخفیف و بلاگ" : site.gold ? "مدیریت طلافروشی: نرخ روز طلا، محصولات، سفارش‌ها، کدهای تخفیف و گزارش‌ها" : "مدیریت فروشگاه: سفارش‌ها، محصولات، تیکت‌ها و گزارش‌ها"} onClick={() => { setShopFocus(undefined); setShopOpen(true); }}>
             ⚙️ مدیریت
@@ -386,7 +389,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
             </PreviewGuard>
           </div>
         </div>
-        {panel && (!full || barOpen) && (
+        {AI_ENABLED && panel && (!full || barOpen) && (
           <SitePanel
             tab={tab}
             onTab={setTab}
