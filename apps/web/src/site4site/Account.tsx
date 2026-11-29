@@ -43,7 +43,7 @@ export function Account({ section }: { section: Section }) {
 
   return (
     <UnitPage>
-      <PageHead plate="واحد شما" title={user.name ? `سلام، ${user.name}` : "حساب من"} sub="سفارش‌ها، تیکت‌ها و اطلاعات شما، همه در یک جا." sides={false} />
+      <PageHead plate="واحد شما" title={user.name ? `سلام، ${user.name.trim().split(/\s+/)[0]}` : "حساب من"} sub="سفارش‌ها، تیکت‌ها و اطلاعات شما، همه در یک جا." />
       <div className="ac-layout">
         <nav className="ac-menu" aria-label="حساب من">
           {MENU.map((m) => (
