@@ -332,7 +332,7 @@ export type TemplateComment = {
   myVote: number;
 };
 export type AdminTemplateComment = TemplateComment & { phone: string };
-export type BlogCard = { slug: string; title: string; summary: string; coverUrl: string | null; publishedAt: string | null; minutes: number };
+export type BlogCard = { id: string; slug: string; title: string; summary: string; coverUrl: string | null; publishedAt: string | null; minutes: number };
 export type BlogPost = BlogCard & { body: string };
 export type AdminBlogPost = { id: string; slug: string; title: string; summary: string; body: string; coverUrl: string | null; published: boolean; publishedAt: string | null; createdAt: string; updatedAt: string };
 export type BlogInput = { title: string; slug?: string; summary: string; body: string; coverUrl?: string | null; published: boolean };
@@ -467,8 +467,8 @@ export const api = {
     vote: (id: string, value: 1 | -1 | 0) => request<{ comment: TemplateComment }>("POST", `/template-comments/c/${encodeURIComponent(id)}/vote`, { value }),
     reply: (id: string, text: string) => request<{ comment: TemplateComment }>("PUT", `/admin/template-comments/${encodeURIComponent(id)}/reply`, { text }),
     remove: (id: string) => request<{ ok: true }>("DELETE", `/admin/template-comments/${encodeURIComponent(id)}`),
-    adminList: (page: number, unanswered?: boolean) =>
-      request<Paged<AdminTemplateComment> & { unanswered: number }>("GET", `/admin/template-comments${qs({ page, unanswered: unanswered ? 1 : undefined })}`),
+    adminList: (page: number, unanswered?: boolean, kind?: "templates" | "blog") =>
+      request<Paged<AdminTemplateComment> & { unanswered: number }>("GET", `/admin/template-comments${qs({ page, unanswered: unanswered ? 1 : undefined, kind })}`),
   },
 
   support: {

@@ -88,10 +88,18 @@
 .s4 .neon { font-weight: 300; }
 
 /* ── buttons and small parts ── */
-.s4-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; border-radius: 12px; border: 0; font-weight: 800; font-size: 14.5px; text-align: center; cursor: pointer; }
-.s4-btn.main { color: #2b1e0e; background: linear-gradient(var(--amber-hi), var(--amber)); box-shadow: 0 0 14px rgb(244 190 106 / 0.25); }
-.s4-btn.ghost { color: #e9dff2; border: 1px solid var(--line); background: none; }
-.s4-btn.dark { background: #2b2333; color: var(--amber); }
+/* Buttons: quiet and modern. The main one is a dark pill with a thin neon edge (amber → pink → teal, the
+   building's own lights) that brightens on hover; the ghost one is a hairline outline. */
+.s4-btn { --edge: linear-gradient(120deg, var(--amber), var(--pink) 55%, var(--teal)); display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; border-radius: 12px; border: 1px solid transparent; font: inherit; font-weight: 700; font-size: 14.5px; text-align: center; cursor: pointer; transition: translate .2s, box-shadow .25s, background .25s, border-color .25s, color .2s; }
+.s4-btn.main { color: #fff6e8; background: linear-gradient(#272039, #272039) padding-box, var(--edge) border-box; box-shadow: 0 8px 22px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.06); }
+.s4-btn.main:hover { translate: 0 -1px; background: linear-gradient(#30284a, #30284a) padding-box, var(--edge) border-box; box-shadow: 0 12px 28px rgb(0 0 0 / 0.4), 0 0 24px rgb(255 158 196 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.08); }
+.s4-btn.ghost { color: var(--soft); border-color: rgb(255 255 255 / 0.12); background: rgb(255 255 255 / 0.02); }
+.s4-btn.ghost:hover { color: #fff; border-color: rgb(255 255 255 / 0.3); background: rgb(255 255 255 / 0.05); }
+.s4-btn.dark { color: var(--amber-hi); border-color: rgb(244 190 106 / 0.3); background: rgb(20 17 31 / 0.6); }
+.s4-btn.dark:hover { border-color: rgb(244 190 106 / 0.6); }
+.s4-btn:active { translate: 0 0; }
+.s4-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+.s4-btn:disabled, .s4-btn:disabled:hover { translate: none; box-shadow: none; }
 .s4-chips { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
 .s4-chips button { flex: none; padding: 8px 15px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--soft); font-size: 13.5px; font-weight: 700; cursor: pointer; }
 .s4-chips button[aria-pressed="true"] { color: #2b1e0e; background: var(--amber); border-color: var(--amber); }

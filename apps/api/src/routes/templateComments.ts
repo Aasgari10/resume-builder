@@ -1,6 +1,7 @@
-// Comments on site templates (the templates page). Anyone can read them; signed-in users write and like or
-// dislike; only an admin answers or removes a comment.
-//   /api/template-comments                       — counts per template, one template's comments, writing, votes
+// Comments on site templates (the templates page) and on blog posts. A comment's subject (the templateId
+// column) is a template id, or "blog:<post id>" for a post. Anyone can read them; signed-in users write and
+// like or dislike; only an admin answers or removes a comment.
+//   /api/template-comments                       — counts per subject, one subject's comments, writing, votes
 //   /api/admin/template-comments                 — every comment for the admin, unanswered first; answer, remove
 
 import { Router } from "express";
@@ -12,14 +13,23 @@ import { HttpError, asyncHandler, parseBody } from "../lib/http";
 import { requireAdmin } from "../middleware/admin";
 import { currentUserId, requireAuth } from "../middleware/auth";
 
-/** Comments one user may write on one template in a day. */
+/** Comments one user may write on one subject in a day. */
 const DAILY_PER_TEMPLATE = 3;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PAGE_SIZE = 20;
 
 const live = { deletedAt: null } satisfies Prisma.TemplateCommentWhereInput;
 
-function siteTemplate(id: string) {
+/** Prefix of a blog post subject: "blog:<post id>". */
+export const BLOG_SUBJECT = "blog:";
+
+/** A subject that can take comments: a site template, or a published blog post. */
+async function subjectOf(id: string) {
+  if (id.startsWith(BLOG_SUBJECT)) {
+    const post = await prisma.blogPost.findFirst({ where: { id: id.slice(BLOG_SUBJECT.length), published: true }, select: { id: true } });
+    if (!post) throw new HttpError(404, "NOT_FOUND", "نوشته پیدا نشد");
+    return id;
+  }
   if (!SITE_TEMPLATES.some((t) => t.id === id)) throw new HttpError(404, "NOT_FOUND", "قالب پیدا نشد");
   return id;
 }
@@ -60,7 +70,7 @@ templateCommentsRouter.get(
 templateCommentsRouter.get(
   "/:templateId",
   asyncHandler(async (req, res) => {
-    const templateId = siteTemplate(String(req.params.templateId));
+    const templateId = await subjectOf(String(req.params.templateId));
     const comments = await prisma.templateComment.findMany({
       where: { templateId, ...live },
       orderBy: { createdAt: "desc" },
@@ -80,11 +90,11 @@ templateCommentsRouter.post(
   "/:templateId",
   requireAuth,
   asyncHandler(async (req, res) => {
-    const templateId = siteTemplate(String(req.params.templateId));
+    const templateId = await subjectOf(String(req.params.templateId));
     const { text } = parseBody(z.object({ text: z.string().trim().min(3, "نظرتان را بنویسید").max(1000, "نظر خیلی بلند است") }), req.body);
     const userId = currentUserId(req);
     const today = await prisma.templateComment.count({ where: { templateId, userId, createdAt: { gte: new Date(Date.now() - DAY_MS) } } });
-    if (today >= DAILY_PER_TEMPLATE) throw new HttpError(429, "TOO_MANY_COMMENTS", "امروز برای این قالب به اندازه‌ی کافی نظر داده‌اید؛ فردا دوباره سر بزنید");
+    if (today >= DAILY_PER_TEMPLATE) throw new HttpError(429, "TOO_MANY_COMMENTS", "امروز به اندازه‌ی کافی این‌جا نظر داده‌اید؛ فردا دوباره سر بزنید");
     const comment = await prisma.templateComment.create({ data: { templateId, userId, text }, include: { user: { select: { name: true } } } });
     res.status(201).json({ comment: shown(comment) });
   }),
@@ -122,13 +132,15 @@ templateCommentsRouter.post(
 export const adminTemplateCommentsRouter = Router();
 adminTemplateCommentsRouter.use(requireAdmin);
 
-/** GET /api/admin/template-comments?unanswered=1&page= — unanswered first, then newest. */
+/** GET /api/admin/template-comments?unanswered=1&kind=templates|blog&page= — unanswered first, then newest. */
 adminTemplateCommentsRouter.get(
   "/",
   asyncHandler(async (req, res) => {
     const n = Number(req.query.page);
     const page = Number.isInteger(n) && n > 0 && n < 10_000 ? n : 1;
-    const where: Prisma.TemplateCommentWhereInput = { ...live, ...(req.query.unanswered ? { reply: null } : {}) };
+    const kind: Prisma.TemplateCommentWhereInput =
+      req.query.kind === "blog" ? { templateId: { startsWith: BLOG_SUBJECT } } : req.query.kind === "templates" ? { NOT: { templateId: { startsWith: BLOG_SUBJECT } } } : {};
+    const where: Prisma.TemplateCommentWhereInput = { ...live, ...kind, ...(req.query.unanswered ? { reply: null } : {}) };
     const [rows, total, unanswered] = await Promise.all([
       prisma.templateComment.findMany({
         where,

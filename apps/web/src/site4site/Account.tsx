@@ -22,13 +22,13 @@ const fa = (n: number) => n.toLocaleString("fa-IR");
 type Section = "home" | "orders" | "tickets" | "profile";
 
 const MENU: { key: Section; to: string; label: string; d: string }[] = [
-  { key: "home", to: "/account", label: "خلاصه", d: "M3 11l9-7 9 7 M5 10v10h14V10 M10 20v-6h4v6" },
+  { key: "home", to: "/account", label: "داشبورد", d: "M3 11l9-7 9 7 M5 10v10h14V10 M10 20v-6h4v6" },
   { key: "orders", to: "/account/orders", label: "سفارش‌های من", d: "M4 6h16v12H4z M4 10h16 M8 14h4" },
   { key: "tickets", to: "/account/tickets", label: "تیکت‌های من", d: "M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z M14 5v14" },
   { key: "profile", to: "/account/profile", label: "اطلاعات من", d: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0" },
 ];
 
-const TITLE: Record<Section, string> = { home: "حساب من", orders: "سفارش‌های من", tickets: "تیکت‌های من", profile: "اطلاعات من" };
+const TITLE: Record<Section, string> = { home: "داشبورد", orders: "سفارش‌های من", tickets: "تیکت‌های من", profile: "اطلاعات من" };
 
 export function Account({ section }: { section: Section }) {
   const { user, loading, logout } = useAuth();
@@ -45,9 +45,9 @@ export function Account({ section }: { section: Section }) {
 
   return (
     <UnitPage>
-      <PageHead plate="واحد شما" title={user.name ? `سلام، ${user.name.trim().split(/\s+/)[0]}` : "حساب من"} sub="سفارش‌ها، تیکت‌ها و اطلاعات شما، همه در یک جا." />
+      <PageHead plate="واحد شما" title={user.name ? `سلام، ${user.name.trim().split(/\s+/)[0]}` : "داشبورد"} sub="سفارش‌ها، تیکت‌ها و اطلاعات شما، همه در یک جا." />
       <div className="ac-layout">
-        <nav className="ac-menu" aria-label="حساب من">
+        <nav className="ac-menu" aria-label="داشبورد">
           <div className="ac-me">
             <span className="ac-av" aria-hidden="true">
               {(user.name?.trim() || "؟").charAt(0)}

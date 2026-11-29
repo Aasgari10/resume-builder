@@ -8,6 +8,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../db";
 import { HttpError, asyncHandler, parseBody } from "../lib/http";
 import { requireAdmin } from "../middleware/admin";
+import { BLOG_SUBJECT } from "./templateComments";
 
 /** Minutes to read a body, at about 200 words a minute. */
 const minutes = (body: string) => Math.max(1, Math.round(body.trim().split(/\s+/).length / 200));
@@ -24,7 +25,8 @@ export function slugify(text: string): string {
     .slice(0, 80);
 }
 
-const card = (p: { slug: string; title: string; summary: string; coverUrl: string | null; publishedAt: Date | null; body: string }) => ({
+const card = (p: { id: string; slug: string; title: string; summary: string; coverUrl: string | null; publishedAt: Date | null; body: string }) => ({
+  id: p.id,
   slug: p.slug,
   title: p.title,
   summary: p.summary,
@@ -134,11 +136,12 @@ adminBlogRouter.put(
   }),
 );
 
-/** DELETE /api/admin/blog/:id — removes a post for good. */
+/** DELETE /api/admin/blog/:id — removes a post for good, with its comments. */
 adminBlogRouter.delete(
   "/:id",
   asyncHandler(async (req, res) => {
-    await prisma.blogPost.deleteMany({ where: { id: String(req.params.id) } });
+    const id = String(req.params.id);
+    await prisma.$transaction([prisma.templateComment.deleteMany({ where: { templateId: BLOG_SUBJECT + id } }), prisma.blogPost.deleteMany({ where: { id } })]);
     res.json({ ok: true });
   }),
 );

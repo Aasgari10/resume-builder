@@ -1,4 +1,4 @@
-// Comments on a site template: newest first, each with likes and dislikes and the team's answer. Signed-in
+// Comments on a site template or a blog post (subject "blog:<id>"): newest first, each with likes and dislikes and the team's answer. Signed-in
 // users write and vote; an admin answers or removes a comment right here.
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -9,7 +9,7 @@ import { formatDate } from "../format";
 
 const fa = (n: number) => n.toLocaleString("fa-IR");
 
-export function Comments({ templateId, onCount }: { templateId: string; onCount?: (n: number) => void }) {
+export function Comments({ templateId, onCount, noun = "قالب" }: { templateId: string; onCount?: (n: number) => void; /** "قالب" or "نوشته" */ noun?: string }) {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const admin = user?.role === "ADMIN";
@@ -58,7 +58,7 @@ export function Comments({ templateId, onCount }: { templateId: string; onCount?
     <div className="cm">
       {user ? (
         <form className="cm-write" onSubmit={write}>
-          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} minLength={3} maxLength={1000} placeholder="نظرتان درباره‌ی این قالب چیست؟" aria-label="نظر شما" />
+          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} minLength={3} maxLength={1000} placeholder={`نظرتان درباره‌ی این ${noun} چیست؟`} aria-label="نظر شما" />
           <button className="s4-btn main" disabled={busy || text.trim().length < 3}>
             {busy ? "…" : "ثبت نظر"}
           </button>
@@ -77,7 +77,7 @@ export function Comments({ templateId, onCount }: { templateId: string; onCount?
       {!list ? (
         <p className="sp-hint center">…</p>
       ) : list.length === 0 ? (
-        <p className="sp-hint center">هنوز نظری برای این قالب نیست؛ اولین نفر باشید.</p>
+        <p className="sp-hint center">هنوز نظری برای این {noun} نیست؛ اولین نفر باشید.</p>
       ) : (
         <ul className="cm-list">
           {list.map((c) => (

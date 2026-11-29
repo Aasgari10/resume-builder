@@ -206,15 +206,17 @@ In catalog mode customers do not publish themselves: they shape a template in th
 
 `PATCH /api/admin/settings { ticketsEnabled }` stops or allows new tickets; open tickets carry on.
 
-### Template comments
+### Template and blog comments
+
+A comment's subject is a template id, or `blog:<post id>` for a blog post; both use the same routes.
 
 | Method | Path | Body | Description |
 |---|---|---|---|
 | GET | `/api/template-comments/counts` | — | Number of comments per template |
 | GET | `/api/template-comments/:templateId` | — | Comments with the reader's own vote |
-| POST | `/api/template-comments/:templateId` | `{ text }` | Write (signed in; 3 a day per template) |
+| POST | `/api/template-comments/:templateId` | `{ text }` | Write (signed in; 3 a day per subject) |
 | POST | `/api/template-comments/c/:id/vote` | `{ value: 1 \| -1 \| 0 }` | Like, dislike, or take the vote back |
-| GET | `/api/admin/template-comments?unanswered=&page=` | — | Every comment, unanswered first |
+| GET | `/api/admin/template-comments?unanswered=&kind=templates\|blog&page=` | — | Every comment, unanswered first |
 | PUT | `/api/admin/template-comments/:id/reply` | `{ text }` | Answer (empty text removes the answer); only admins answer |
 | DELETE | `/api/admin/template-comments/:id` | — | Remove a comment |
 

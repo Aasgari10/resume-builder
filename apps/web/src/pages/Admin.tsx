@@ -57,7 +57,7 @@ export function Admin() {
       <div className="adm-head">
         <h1>پنل مدیریت</h1>
         <Link to="/account" className="s4-btn ghost">
-          بازگشت به حساب من
+          بازگشت به داشبورد
         </Link>
       </div>
       <div className="admin-tabs" role="tablist">
