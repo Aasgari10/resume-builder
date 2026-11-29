@@ -20,6 +20,7 @@ Persian (RTL) first resume and website builder, with English support. Users writ
 - **AI appearance assistant:** users restyle their site with a Persian sentence; the model returns a JSON theme patch that is validated with Zod and corrected for WCAG contrast (see [AI appearance assistant](#ai-appearance-assistant)).
 - **Business tools:** shop with cart, checkout, coupons and orders; online booking with capacity (per service, room, hour or night); visitor accounts; a management panel with inbox, calendar and reports; a demo mode with reset.
 - **Publishing:** server-rendered pages with a strict Content Security Policy, SEO metadata, subdomains, and payments for premium templates.
+- **site4site storefront:** a night-time building whose windows are the site's units: a template catalog (pictures, live previews, comments with likes and answers from the team), pricing packages, support tickets, contact, a blog, a customer dashboard (`/account`) and the admin panel (`/admin`).
 - **Quality:** shared Zod schemas between API and web, draft and strict validation, unit tests and CI.
 
 <p align="center">
@@ -79,6 +80,8 @@ In development, login codes are printed in the API terminal and shown on the log
 | `npm run db:seed` | Seed initial templates |
 | `npm run db:studio` | Browse the database in Prisma Studio |
 | `npm run db:up` | Start PostgreSQL with Docker Compose |
+| `npm run admin:grant -w @rb/api -- <phone>` | Give a user the admin role (`--revoke` takes it back) |
+| `npm run snap -w @rb/web` | Take the template pictures shown on the templates page (needs both dev servers and Playwright; `-- <id> …` for some) |
 
 ## API
 
@@ -98,6 +101,7 @@ Authentication uses a signed, httpOnly session cookie (`rb_session`, 30 days).
 | POST | `/api/auth/verify-otp` | `{ phone, code }` | Sign in; creates the user on first login. Codes expire after 2 min and lock after 5 wrong attempts. |
 | POST | `/api/auth/logout` | — | Sign out |
 | GET | `/api/auth/me` | — | Current user, or 401 |
+| PATCH | `/api/auth/me` | `{ name?, email? }` | The user's own details (the phone is the login and does not change) |
 
 ### Resumes (authenticated)
 
@@ -175,6 +179,56 @@ npm run admin:grant -w @rb/api -- 09121234567
 npm run admin:grant -w @rb/api -- 09121234567 --revoke
 ```
 
+### Site orders
+
+In catalog mode customers do not publish themselves: they shape a template in the editor and order it, choosing a package (`tier`: `STAIRS`, `LIFT` or `BELL`, how soon the order is taken up). Each order keeps a copy of the design and a message thread.
+
+| Method | Path | Body | Description |
+|---|---|---|---|
+| POST | `/api/site-orders` | `{ resumeId, name, phone, business?, note?, tier }` | Order the saved design; returns the tracking code |
+| GET | `/api/site-orders` · `/api/site-orders/:id` | — | The customer's orders; opening one marks the news as read |
+| POST | `/api/site-orders/:id/messages` | `{ text }` | Write in the order's thread |
+| GET | `/api/admin/site-orders?status=&q=&page=` | — | Every order, unread first |
+| PATCH | `/api/admin/site-orders/:id` | `{ status }` | Move the order on; the customer gets an SMS |
+| POST | `/api/admin/site-orders/:id/messages` | `{ text }` | Answer the customer |
+
+### Support tickets
+
+| Method | Path | Body | Description |
+|---|---|---|---|
+| GET | `/api/support` | — | Whether new tickets are accepted, and the rules |
+| GET | `/api/support/tickets` · `/:id` | — | The customer's tickets; opening one marks the answer as read |
+| POST | `/api/support/tickets` | `{ topic, subject, orderCode?, text }` | Open a ticket (at most 3 open; an order code must be the customer's own) |
+| POST | `/api/support/tickets/:id/messages` · `/:id/close` | `{ text }` · — | Write (not on a closed ticket) or close |
+| GET | `/api/admin/support/tickets?status=&q=&page=` · `/:id` | — | Every ticket, unread first |
+| POST | `/api/admin/support/tickets/:id/messages` | `{ text }` | Answer; the ticket becomes answered and the customer gets an SMS |
+| PATCH | `/api/admin/support/tickets/:id` | `{ status }` | Close or reopen |
+
+`PATCH /api/admin/settings { ticketsEnabled }` stops or allows new tickets; open tickets carry on.
+
+### Template comments
+
+| Method | Path | Body | Description |
+|---|---|---|---|
+| GET | `/api/template-comments/counts` | — | Number of comments per template |
+| GET | `/api/template-comments/:templateId` | — | Comments with the reader's own vote |
+| POST | `/api/template-comments/:templateId` | `{ text }` | Write (signed in; 3 a day per template) |
+| POST | `/api/template-comments/c/:id/vote` | `{ value: 1 \| -1 \| 0 }` | Like, dislike, or take the vote back |
+| GET | `/api/admin/template-comments?unanswered=&page=` | — | Every comment, unanswered first |
+| PUT | `/api/admin/template-comments/:id/reply` | `{ text }` | Answer (empty text removes the answer); only admins answer |
+| DELETE | `/api/admin/template-comments/:id` | — | Remove a comment |
+
+### Blog
+
+| Method | Path | Body | Description |
+|---|---|---|---|
+| GET | `/api/blog` · `/api/blog/:slug` | — | Published posts; one post with three others |
+| GET | `/api/admin/blog` | — | Every post, drafts included |
+| POST · PUT | `/api/admin/blog` · `/:id` | `{ title, slug?, summary, body, coverUrl?, published }` | Write or change a post; an empty slug is made from the title |
+| DELETE | `/api/admin/blog/:id` | — | Delete a post |
+
+The body is plain text: blank lines split paragraphs, `## ` starts a heading and `- ` a list item.
+
 ### AI appearance assistant
 
 Users restyle their site with a Persian sentence ("رسمی‌ترش کن"). The model is not trained; it follows instructions and returns a JSON **theme patch** limited to colors, fonts, text size, spacing, corner radius, section order, visibility and headings. The patch is validated with Zod, cannot change the template or content, and text colors are corrected when contrast is too low (WCAG ratios).
@@ -184,7 +238,7 @@ Users restyle their site with a Persian sentence ("رسمی‌ترش کن"). The
 | GET | `/api/assistant/quota` | — | Whether the assistant is enabled and today's remaining budget (percent) |
 | POST | `/api/assistant/theme` | `{ message, history, theme, locale }` | Returns `{ reply, theme, remainingPercent }`; the theme is applied by the editor and saved by autosave |
 | GET | `/api/admin/ai` | — | Token usage today and over 30 days, top users |
-| PATCH | `/api/admin/settings` | `{ aiDailyTokenLimit }` | Per-user daily token budget |
+| PATCH | `/api/admin/settings` | `{ aiDailyTokenLimit?, ticketsEnabled? }` | Per-user daily token budget; whether new support tickets are accepted |
 
 - Budgets are counted in real tokens reported by the provider (Tehran day), not in requests.
 - Each request is bounded: 300-character message, last 6 turns of history, capped reply length, and a per-minute limit.

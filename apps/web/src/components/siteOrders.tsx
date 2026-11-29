@@ -1,8 +1,9 @@
 // Shared pieces of site build orders: status labels, the order form (opened from the editor) and the
-// message thread used by both the customer's "my orders" page and the admin's orders tab.
+// message thread used by the customer's "my orders" page, the admin's orders tab and support tickets.
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ApiError, api, type SiteOrderLine, type SiteOrderStatus, type SiteOrderSummary } from "../api";
+import { ApiError, api, type SiteOrderLine, type SiteOrderStatus, type SiteOrderSummary, type SiteOrderTier } from "../api";
+import { DEPOSIT, PACKAGES } from "../packages";
 import { useAuth } from "../auth";
 import { formatDate } from "../format";
 
@@ -22,7 +23,20 @@ export function StatusPill({ status }: { status: SiteOrderStatus }) {
 const time = (at: string) => new Date(at).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
 
 /** The order's conversation: messages from both sides and the status changes, oldest first, with a box to write. */
-export function OrderThread({ lines, me, onSend }: { lines: SiteOrderLine[]; me: "customer" | "admin"; onSend: (text: string) => Promise<void> }) {
+export function OrderThread({
+  lines,
+  me,
+  onSend,
+  closed,
+  minLength = 1,
+}: {
+  lines: SiteOrderLine[];
+  me: "customer" | "admin";
+  onSend: (text: string) => Promise<void>;
+  /** When set, the conversation is closed: this note shows instead of the box to write. */
+  closed?: string;
+  minLength?: number;
+}) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -67,12 +81,16 @@ export function OrderThread({ lines, me, onSend }: { lines: SiteOrderLine[]; me:
         )}
         <div ref={end} />
       </div>
-      <form className="so-write" onSubmit={submit}>
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={2000} placeholder="پیامتان را بنویسید…" aria-label="پیام" />
-        <button className="btn" disabled={busy || !text.trim()}>
-          {busy ? "…" : "فرستادن"}
-        </button>
-      </form>
+      {closed ? (
+        <p className="so-closed muted small center">{closed}</p>
+      ) : (
+        <form className="so-write" onSubmit={submit}>
+          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} minLength={minLength} maxLength={2000} placeholder="پیامتان را بنویسید…" aria-label="پیام" />
+          <button className="btn" disabled={busy || text.trim().length < minLength}>
+            {busy ? "…" : "فرستادن"}
+          </button>
+        </form>
+      )}
       {error && <p className="error small">{error}</p>}
     </div>
   );
@@ -88,6 +106,7 @@ export function OrderDialog({ title, save, onClose, onDone }: { title: string; s
   const [phone, setPhone] = useState(user?.phone ?? "");
   const [business, setBusiness] = useState(title);
   const [note, setNote] = useState("");
+  const [tier, setTier] = useState<SiteOrderTier | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -101,12 +120,13 @@ export function OrderDialog({ title, save, onClose, onDone }: { title: string; s
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (!tier) return setError("یک بسته را انتخاب کنید");
     setBusy(true);
     setError(null);
     try {
       const resumeId = await save();
       if (!resumeId) throw new ApiError(0, "SAVE", "طرح ذخیره نشد؛ دوباره تلاش کنید");
-      const { order } = await api.siteOrders.create({ resumeId, name, phone, business: business || undefined, note: note || undefined });
+      const { order } = await api.siteOrders.create({ resumeId, name, phone, business: business || undefined, note: note || undefined, tier });
       onDone(order);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "سفارش ثبت نشد");
@@ -133,6 +153,26 @@ export function OrderDialog({ title, save, onClose, onDone }: { title: string; s
           <span>نام کسب‌وکار</span>
           <input value={business} onChange={(e) => setBusiness(e.target.value)} maxLength={120} />
         </label>
+        <fieldset className="so-tiers">
+          <legend>بسته</legend>
+          {PACKAGES.map((p) => (
+            <label key={p.key} className={tier === p.key ? "on" : ""}>
+              <input type="radio" name="tier" value={p.key} checked={tier === p.key} onChange={() => setTier(p.key)} />
+              <b>
+                {p.name} <small>({p.kind})</small>
+              </b>
+              <span>
+                {p.from.toLocaleString("fa-IR")} تا {p.to.toLocaleString("fa-IR")} میلیون تومان · بررسی: {p.when}
+              </span>
+            </label>
+          ))}
+          <small className="muted">
+            {DEPOSIT.toLocaleString("fa-IR")} میلیون بیعانه بعد از تماس ما و توافق روی قیمت؛ باقی هنگام تحویل.{" "}
+            <a href="/pricing" target="_blank" rel="noopener">
+              جزئیات بسته‌ها
+            </a>
+          </small>
+        </fieldset>
         <label className="field">
           <span>توضیحات (اختیاری)</span>
           <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={2000} placeholder="مثلاً دامنه‌ی دلخواه، بخش‌هایی که لازم دارید یا زمان تحویل" />

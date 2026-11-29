@@ -14,15 +14,23 @@ import {
   type AdminUser,
   type Paged,
 } from "../api";
+import { Link } from "react-router-dom";
 import { useAuth } from "../auth";
+import { UnitPage } from "../site4site/Shell";
 import { SiteOrdersAdmin } from "../components/SiteOrdersAdmin";
+import { BlogAdmin } from "../components/BlogAdmin";
+import { CommentsAdmin } from "../components/CommentsAdmin";
+import { TicketsAdmin } from "../components/TicketsAdmin";
 import { formatToman } from "../format";
 
-type Tab = "overview" | "siteOrders" | "orders" | "users" | "templates" | "sites" | "ai" | "waitlist";
+type Tab = "overview" | "siteOrders" | "tickets" | "comments" | "blog" | "orders" | "users" | "templates" | "sites" | "ai" | "waitlist";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "overview", label: "نمای کلی" },
   { id: "siteOrders", label: "سفارش سایت" },
+  { id: "tickets", label: "تیکت‌ها" },
+  { id: "comments", label: "نظرها" },
+  { id: "blog", label: "بلاگ" },
   { id: "orders", label: "پرداخت‌ها" },
   { id: "users", label: "کاربران" },
   { id: "templates", label: "قالب‌ها" },
@@ -43,8 +51,14 @@ export function Admin() {
   if (user?.role !== "ADMIN") return <p className="center muted">صفحه پیدا نشد</p>;
 
   return (
-    <div className="stack">
-      <h1>پنل مدیریت</h1>
+    <UnitPage>
+      <div className="adm stack">
+      <div className="adm-head">
+        <h1>پنل مدیریت</h1>
+        <Link to="/account" className="s4-btn ghost">
+          بازگشت به حساب من
+        </Link>
+      </div>
       <div className="admin-tabs" role="tablist">
         {TABS.map((t) => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
@@ -54,13 +68,17 @@ export function Admin() {
       </div>
       {tab === "overview" && <Overview />}
       {tab === "siteOrders" && <SiteOrdersAdmin />}
+      {tab === "tickets" && <TicketsAdmin />}
+      {tab === "comments" && <CommentsAdmin />}
+      {tab === "blog" && <BlogAdmin />}
       {tab === "orders" && <Orders />}
       {tab === "users" && <Users />}
       {tab === "templates" && <Templates />}
       {tab === "sites" && <Sites />}
       {tab === "ai" && <AiUsage />}
       {tab === "waitlist" && <Waitlist />}
-    </div>
+      </div>
+    </UnitPage>
   );
 }
 
