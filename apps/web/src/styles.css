@@ -1636,7 +1636,10 @@ select {
 .adm .card { border-radius: 14px; }
 .adm input, .adm select, .adm textarea { background: #1b1730; border-color: var(--border); color: var(--text); }
 .adm option { background: #221d38; }
-.adm .btn { font-weight: 700; }
+.adm .btn { font-weight: 700; border-radius: 10px; }
+/* the admin's main buttons look like the site's: dark with a thin neon edge, not a yellow block */
+.adm .btn:not(.ghost) { border: 1px solid transparent; color: #fff6e8; background: linear-gradient(#272039, #272039) padding-box, linear-gradient(120deg, var(--primary), #ff9ec4 55%, #7fe7e1) border-box; }
+.adm .btn:not(.ghost):hover { background: linear-gradient(#30284a, #30284a) padding-box, linear-gradient(120deg, var(--primary), #ff9ec4 55%, #7fe7e1) border-box; }
 .adm .btn.ghost { color: var(--primary); border-color: rgb(244 190 106 / 0.5); }
 .adm .btn.danger { color: var(--danger); border-color: rgb(255 155 148 / 0.5); }
 .adm .admin-tabs { border-color: var(--border); }
