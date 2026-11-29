@@ -101,7 +101,7 @@ Authentication uses a signed, httpOnly session cookie (`rb_session`, 30 days).
 | POST | `/api/auth/verify-otp` | `{ phone, code }` | Sign in; creates the user on first login. Codes expire after 2 min and lock after 5 wrong attempts. |
 | POST | `/api/auth/logout` | — | Sign out |
 | GET | `/api/auth/me` | — | Current user, or 401 |
-| PATCH | `/api/auth/me` | `{ name?, email? }` | The user's own details (the phone is the login and does not change) |
+| PATCH | `/api/auth/me` | `{ name?, email? }` (name: first and last) | The user's own details (the phone is the login and does not change) |
 
 ### Resumes (authenticated)
 

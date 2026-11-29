@@ -366,6 +366,7 @@
 }
 
 /* ───────────── Login ───────────── */
+.lg-names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .lg-card { max-width: 440px; margin: 30px auto 0; padding: 28px 24px; border-radius: 6px; background: linear-gradient(115deg, rgb(255 255 255 / 0.06), transparent 38%), linear-gradient(#3a3356, #2a2443); box-shadow: 0 0 0 3px var(--brass), 0 0 0 4px var(--brass-dark), 0 18px 36px rgb(0 0 0 / 0.45); }
 .lg-card .sp-form input { font-size: 17px; letter-spacing: 0.04em; }
 .lg-card .code-input { text-align: center; font-size: 24px !important; letter-spacing: 0.4em !important; }

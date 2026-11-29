@@ -132,7 +132,13 @@ authRouter.get(
 );
 
 const profileBody = z.object({
-  name: z.string().trim().max(80).optional(),
+  // First and last name, both required once given: at least two words of two letters or more.
+  name: z
+    .string()
+    .trim()
+    .max(80)
+    .refine((v) => v.split(/\s+/).filter((w) => w.length >= 2).length >= 2, "نام و نام خانوادگی را کامل بنویسید")
+    .optional(),
   email: z.union([z.string().trim().email("ایمیل درست نیست").max(120), z.literal("")]).optional(),
 });
 
@@ -145,7 +151,7 @@ authRouter.patch(
     const user = await prisma.user.update({
       where: { id: currentUserId(req) },
       data: {
-        ...(body.name !== undefined ? { name: body.name || null } : {}),
+        ...(body.name !== undefined ? { name: body.name.replace(/\s+/g, " ") } : {}),
         ...(body.email !== undefined ? { email: body.email || null } : {}),
       },
     });
