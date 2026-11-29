@@ -65,14 +65,20 @@
 .s4-room { max-width: 1240px; margin: 0 auto; padding: 0 16px 50px; }
 @media (min-width: 1000px) { .s4-room { padding: 0 40px 70px; } }
 
-.s4-head { position: relative; text-align: center; }
+.s4-head { position: relative; text-align: center; overflow-x: clip; }
 .s4-bulb { position: relative; width: 2px; height: 42px; margin: 0 auto; background: #0f0c18; }
 .s4-bulb::after { content: ""; position: absolute; top: 42px; left: 50%; width: 24px; height: 30px; translate: -50% 0; border-radius: 50% 50% 48% 48% / 40% 40% 60% 60%; background: radial-gradient(circle at 50% 60%, #fff1c4, #f7c46e 70%); box-shadow: 0 0 30px 10px rgb(255 210 122 / 0.4), 0 0 80px 26px rgb(255 210 122 / 0.15); }
 .s4-bulb i { position: absolute; top: 36px; left: 50%; width: 10px; height: 8px; translate: -50% 0; border-radius: 2px; background: #6e6152; }
 .s4-plate { width: fit-content; margin: 50px auto 0; padding: 6px 16px; border-radius: 6px; background: linear-gradient(#e0c27f, #b99245); color: #3a2a12; font-size: 12.5px; font-weight: 700; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 4px 10px rgb(0 0 0 / 0.3); }
 .s4-head h1 { margin: 16px 0 6px; font-size: 30px; font-weight: 800; }
 .s4-sub { max-width: 560px; margin: 0 auto 22px; color: var(--soft); font-size: 14px; line-height: 1.9; }
-.s4-head-prog, .s4-head-neon { display: none; }
+/* phones: small, in the two top corners beside the bulb, where the head is empty */
+.s4-head-prog, .s4-head-neon { position: absolute; top: 10px; display: block; height: 96px; pointer-events: none; opacity: 0.95; }
+/* measured from the middle, so on tablets they stay near the bulb instead of at the page edges */
+.s4-head-prog { right: calc(50% + 62px); } .s4-head-neon { left: calc(50% + 70px); height: 104px; }
+.s4-head-prog svg, .s4-head-neon svg { height: 100%; width: auto; }
+@media (max-width: 400px) { .s4-head-prog { right: calc(50% + 56px); height: 84px; } .s4-head-neon { left: calc(50% + 60px); height: 92px; } }
+@media (max-width: 330px) { .s4-head-prog, .s4-head-neon { display: none; } }
 @media (min-width: 1000px) {
   .s4-bulb { height: 60px; } .s4-bulb::after { top: 60px; } .s4-bulb i { top: 54px; }
   .s4-plate { margin-top: 68px; font-size: 13px; }
