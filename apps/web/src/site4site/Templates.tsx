@@ -269,7 +269,7 @@ export function Templates() {
           <b>قالبی که می‌خواهید این‌جا نیست؟</b>
           <p>طرح یا سایت نمونه‌تان را بفرستید؛ برایتان اختصاصی می‌سازیم.</p>
         </div>
-        <a className="s4-btn dark" href="/contact">
+        <a className="s4-btn main" href="/contact">
           سفارش طراحی اختصاصی
         </a>
       </div>

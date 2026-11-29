@@ -94,7 +94,7 @@ export function Login() {
 
   return (
     <UnitPage>
-      <PageHead plate="در ورودی" title="ورود / ثبت‌نام" sub="با شماره‌ی موبایل و کد پیامکی؛ بدون رمز. اگر حساب ندارید، همین‌جا ساخته می‌شود." sides={false} />
+      <PageHead plate="در ورودی" title="ورود / ثبت‌نام" sub="با شماره‌ی موبایل و کد پیامکی؛ بدون رمز." />
       <div className="lg-card">
 
       {needsName ? (

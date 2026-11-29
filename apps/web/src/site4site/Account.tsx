@@ -309,7 +309,7 @@ function Orders() {
         </aside>
         <section className="sp-detail">
           {!open ? (
-            <p className="sp-hint center">یک سفارش را انتخاب کنید.</p>
+            <p className="sp-hint center sp-pick">یک سفارش را انتخاب کنید تا جزئیات و گفتگویش این‌جا باز شود.</p>
           ) : (
             <div className="sp-ticket">
               <div className="sp-head">
