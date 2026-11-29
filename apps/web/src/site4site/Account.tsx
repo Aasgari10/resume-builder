@@ -7,9 +7,9 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, NavLink, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { ApiError, api, type SiteOrder, type SiteOrderSummary, type SupportInfo, type TicketSummary } from "../api";
+import { ApiError, api, type SiteOrder, type SiteOrderStatus, type SiteOrderSummary, type SupportInfo, type TicketSummary } from "../api";
 import { useAuth } from "../auth";
-import { OrderThread, StatusPill } from "../components/siteOrders";
+import { OrderThread, SITE_ORDER_STATUS, StatusPill } from "../components/siteOrders";
 import { TicketPill } from "../components/tickets";
 import { formatDate } from "../format";
 import { packageLabel } from "../packages";
@@ -46,6 +46,15 @@ export function Account({ section }: { section: Section }) {
       <PageHead plate="واحد شما" title={user.name ? `سلام، ${user.name.trim().split(/\s+/)[0]}` : "حساب من"} sub="سفارش‌ها، تیکت‌ها و اطلاعات شما، همه در یک جا." />
       <div className="ac-layout">
         <nav className="ac-menu" aria-label="حساب من">
+          <div className="ac-me">
+            <span className="ac-av" aria-hidden="true">
+              {(user.name?.trim() || "؟").charAt(0)}
+            </span>
+            <div>
+              <b>{user.name?.trim() || "کاربر site4site"}</b>
+              <small className="ltr">{user.phone}</small>
+            </div>
+          </div>
           {MENU.map((m) => (
             <NavLink key={m.key} to={m.to} end className={m.key === section ? "on" : ""}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -74,7 +83,6 @@ export function Account({ section }: { section: Section }) {
               <path d="M10 4H5v16h5 M14 8l4 4-4 4 M8 12h10" />
             </svg>
             خروج
-            <small className="ltr">{user.phone}</small>
           </button>
         </nav>
         <section className="ac-body">
@@ -88,7 +96,27 @@ export function Account({ section }: { section: Section }) {
   );
 }
 
-/** Counters and the latest news from orders and tickets. */
+const ICON = {
+  order: "M4 6h16v12H4z M4 10h16 M8 14h4",
+  ticket: "M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z M14 5v14",
+  news: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 20a2 2 0 0 0 4 0",
+  templates: "M12 3l9 5-9 5-9-5z M3 13l9 5 9-5",
+  plus: "M12 5v14 M5 12h14",
+  shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4",
+};
+
+function Glyph({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
+}
+
+/** The road of an order, without "canceled". */
+const STEPS: SiteOrderStatus[] = ["NEW", "REVIEWING", "BUILDING", "DELIVERED"];
+
+/** Counters, the order in progress with its steps, the latest news from orders and tickets, and shortcuts. */
 function Summary({ admin }: { admin: boolean }) {
   const [orders, setOrders] = useState<SiteOrderSummary[] | null>(null);
   const [tickets, setTickets] = useState<TicketSummary[] | null>(null);
@@ -98,32 +126,58 @@ function Summary({ admin }: { admin: boolean }) {
   }, []);
   if (!orders || !tickets) return <p className="sp-hint center">…</p>;
 
-  const openOrders = orders.filter((o) => o.status !== "DELIVERED" && o.status !== "CANCELED").length;
+  const live = orders.filter((o) => o.status !== "DELIVERED" && o.status !== "CANCELED").sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const openTickets = tickets.filter((t) => t.status !== "CLOSED").length;
   const news = orders.filter((o) => o.unreadByUser).length + tickets.filter((t) => t.unreadByUser).length;
   const feed = [
-    ...orders.map((o) => ({ at: o.updatedAt, to: `/account/orders?open=${o.id}`, title: o.business || o.title, code: o.code, pill: <StatusPill status={o.status} />, unread: o.unreadByUser, kind: "سفارش" })),
-    ...tickets.map((t) => ({ at: t.updatedAt, to: `/account/tickets`, title: t.subject, code: t.code, pill: <TicketPill status={t.status} />, unread: t.unreadByUser, kind: "تیکت" })),
+    ...orders.map((o) => ({ at: o.updatedAt, to: `/account/orders?open=${o.id}`, title: o.business || o.title, code: o.code, pill: <StatusPill status={o.status} />, unread: o.unreadByUser, kind: "order" as const })),
+    ...tickets.map((t) => ({ at: t.updatedAt, to: `/account/tickets`, title: t.subject, code: t.code, pill: <TicketPill status={t.status} />, unread: t.unreadByUser, kind: "ticket" as const })),
   ]
     .sort((a, b) => b.at.localeCompare(a.at))
     .slice(0, 6);
 
+  const stats = [
+    { to: "/account/orders", n: live.length, label: "سفارش در جریان", hint: "سفارش‌ها", tone: "amber", d: ICON.order },
+    { to: "/account/tickets", n: openTickets, label: "تیکت باز", hint: "تیکت‌ها", tone: "teal", d: ICON.ticket },
+    { to: news ? "/account/orders" : "/account", n: news, label: "پیام تازه", hint: news ? "خواندن" : "خبری نیست", tone: "pink", d: ICON.news },
+  ];
+  const current = live[0];
+  const step = current ? STEPS.indexOf(current.status) : -1;
+
   return (
     <div className="ac-sum">
       <div className="ac-stats">
-        <Link to="/account/orders">
-          <b>{fa(openOrders)}</b>
-          <small>سفارش در جریان</small>
-        </Link>
-        <Link to="/account/tickets">
-          <b>{fa(openTickets)}</b>
-          <small>تیکت باز</small>
-        </Link>
-        <Link to={news ? "/account/orders" : "/account"} className={news ? "lit" : ""}>
-          <b>{fa(news)}</b>
-          <small>پیام تازه</small>
-        </Link>
+        {stats.map((s) => (
+          <Link key={s.label} to={s.to} className={`ac-stat ${s.tone} ${s.tone === "pink" && s.n ? "lit" : ""}`}>
+            <span className="ic">
+              <Glyph d={s.d} />
+            </span>
+            <b>{fa(s.n)}</b>
+            <small>{s.label}</small>
+            <em>{s.hint} ←</em>
+          </Link>
+        ))}
       </div>
+
+      {current && (
+        <Link to={`/account/orders?open=${current.id}`} className="ac-track">
+          <div className="ac-track-top">
+            <div>
+              <small>سفارش در جریان</small>
+              <b>{current.business || current.title}</b>
+            </div>
+            <span className="ltr">{current.code}</span>
+          </div>
+          <ol className="ac-steps" aria-label="مرحله‌ی سفارش">
+            {STEPS.map((s, k) => (
+              <li key={s} className={k < step ? "done" : k === step ? "now" : ""} aria-current={k === step ? "step" : undefined}>
+                <i />
+                <span>{SITE_ORDER_STATUS[s].label}</span>
+              </li>
+            ))}
+          </ol>
+        </Link>
+      )}
 
       <h2 className="ac-h">آخرین اتفاق‌ها</h2>
       {feed.length === 0 ? (
@@ -137,33 +191,50 @@ function Summary({ admin }: { admin: boolean }) {
       ) : (
         <ul className="ac-feed">
           {feed.map((f) => (
-            <li key={f.kind + f.code}>
+            <li key={f.kind + f.code} className={f.kind}>
               <Link to={f.to}>
-                <span className="k">{f.kind}</span>
-                <b>{f.title}</b>
-                {f.unread && <i className="so-dot" aria-label="تازه" />}
-                <span className="m">
-                  {f.pill}
+                <span className="ic">
+                  <Glyph d={ICON[f.kind]} />
+                </span>
+                <span className="tx">
+                  <b>
+                    {f.title}
+                    {f.unread && <i className="ac-new">تازه</i>}
+                  </b>
                   <small>
-                    {formatDate(f.at)} · <span className="ltr">{f.code}</span>
+                    {f.kind === "order" ? "سفارش" : "تیکت"} · {formatDate(f.at)} · <span className="ltr">{f.code}</span>
                   </small>
                 </span>
+                {f.pill}
               </Link>
             </li>
           ))}
         </ul>
       )}
 
+      <h2 className="ac-h">میان‌برها</h2>
       <div className="ac-quick">
-        <Link to="/templates" className="s4-btn ghost">
-          دیدن قالب‌ها
+        <Link to="/templates" className="amber">
+          <span className="ic">
+            <Glyph d={ICON.templates} />
+          </span>
+          <b>دیدن قالب‌ها</b>
+          <small>یک سایت تازه سفارش دهید</small>
         </Link>
-        <Link to="/account/tickets" className="s4-btn ghost">
-          تیکت تازه
+        <Link to="/account/tickets" className="teal">
+          <span className="ic">
+            <Glyph d={ICON.plus} />
+          </span>
+          <b>تیکت تازه</b>
+          <small>سؤال یا مشکل را بپرسید</small>
         </Link>
         {admin && (
-          <Link to="/admin" className="s4-btn main">
-            پنل مدیریت
+          <Link to="/admin" className="pink">
+            <span className="ic">
+              <Glyph d={ICON.shield} />
+            </span>
+            <b>پنل مدیریت</b>
+            <small>سفارش‌ها، تیکت‌ها و کاربران</small>
           </Link>
         )}
       </div>
