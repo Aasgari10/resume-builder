@@ -54,6 +54,13 @@ export const CONTACT = {
   whatsapp: "989185612083",
 };
 
+/**
+ * Trust badges shown in the footer (e-Namad, Samandehi, …). Empty until the real badges are issued: each
+ * needs the picture and the verification link the issuer gives, e.g.
+ * { label: "نماد اعتماد الکترونیکی", img: "https://…/logo.png", href: "https://trustseal.enamad.ir/?id=…" }.
+ */
+export const TRUST_BADGES: { label: string; img: string; href: string }[] = [];
+
 export const CONTACT_LINKS = {
   phone: `tel:${CONTACT.tel}`,
   telegram: `https://t.me/${CONTACT.telegram}`,

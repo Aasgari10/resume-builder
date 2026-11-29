@@ -70,6 +70,30 @@ test("uploads: detects image type from bytes, not from the declared type", async
   assert.equal(sniffImage(Buffer.from("GIF89a......")), null);
 });
 
+test("uploads: detects MP3, M4A and OGG sound from bytes", async () => {
+  const { sniffAudio } = await import("./image");
+  const pad = (head: Buffer) => Buffer.concat([head, Buffer.alloc(16)]);
+  // MP3 with an ID3 tag, and a bare MP3 frame (sync bits 0xFFE)
+  assert.deepEqual(sniffAudio(pad(Buffer.from("ID3\x04\x00", "latin1"))), { mime: "audio/mpeg", ext: "mp3" });
+  assert.equal(sniffAudio(pad(Buffer.from([0xff, 0xfb, 0x90, 0x64])))?.ext, "mp3");
+  // M4A (and audiobook M4B) in an MP4 container
+  assert.deepEqual(sniffAudio(pad(Buffer.from("\0\0\0\x20ftypM4A \0\0\0\0", "latin1"))), { mime: "audio/mp4", ext: "m4a" });
+  assert.equal(sniffAudio(pad(Buffer.from("\0\0\0\x20ftypM4B \0\0\0\0", "latin1")))?.ext, "m4a");
+  // OGG
+  assert.deepEqual(sniffAudio(pad(Buffer.from("OggS\0\x02", "latin1"))), { mime: "audio/ogg", ext: "ogg" });
+});
+
+test("uploads: refuses files that are not sound", async () => {
+  const { sniffAudio } = await import("./image");
+  assert.equal(sniffAudio(Buffer.alloc(0)), null, "empty");
+  assert.equal(sniffAudio(Buffer.from("ID3")), null, "too short to judge");
+  assert.equal(sniffAudio(Buffer.from([0xff, 0xd8, 0xff, 0xe0, ...Array(12).fill(0)])), null, "JPEG");
+  assert.equal(sniffAudio(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...Array(8).fill(0)])), null, "PNG");
+  assert.equal(sniffAudio(Buffer.from("\0\0\0\x20ftypisom\0\0\x02\0", "latin1")), null, "MP4 video");
+  assert.equal(sniffAudio(Buffer.from("just some text, no sound here", "utf8")), null, "text");
+  assert.equal(sniffAudio(Buffer.from([0x13, 0x37, 0x42, 0x24, 0x99, 0x01, 0x7e, 0x55, 0x10, 0x20, 0x30, 0x40, 0x50])), null, "random bytes");
+});
+
 /* ───────────── Shop: prices, discount codes, stock ───────────── */
 
 

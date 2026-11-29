@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ApiError, api, type BlogCard, type BlogPost } from "../api";
+import { usePageMeta } from "../lib/meta";
 import { Comments } from "./Comments";
 import { PageHead, UnitPage } from "./Shell";
 import { unitByKey } from "./units";
@@ -54,8 +55,8 @@ export function BlogList() {
   const [posts, setPosts] = useState<BlogCard[] | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [q, setQ] = useState("");
+  usePageMeta({ title: "بلاگ | site4site", description: "درباره‌ی ساختن، راه انداختن و رشد سایت کسب‌وکار؛ راهنماهای کوتاه و کاربردی از تیم site4site." });
   useEffect(() => {
-    document.title = "بلاگ | site4site";
     api.blog.list().then((r) => setPosts(r.posts), () => setPosts([]));
     api.comments.counts().then((r) => setCounts(r.counts), () => {});
   }, []);
@@ -216,10 +217,7 @@ export function BlogPostPage() {
     setData(null);
     setError(null);
     api.blog.get(slug).then(
-      (r) => {
-        setData(r);
-        document.title = `${r.post.title} | بلاگ site4site`;
-      },
+      (r) => setData(r),
       (e) => setError(e instanceof ApiError ? e.message : "نوشته بارگذاری نشد"),
     );
   }, [slug]);
@@ -246,6 +244,7 @@ export function BlogPostPage() {
 
 function Post({ post, more, count, onCount }: { post: BlogPost; more: BlogCard[]; count: number; onCount: (n: number) => void }) {
   const blocks = useMemo(() => parse(post.body), [post.body]);
+  usePageMeta({ title: `${post.title} | بلاگ site4site`, description: post.summary, image: post.coverUrl, type: "article" });
   const toc = blocks.filter((b): b is Extract<Block, { kind: "h2" | "h3" }> => b.kind === "h2" || b.kind === "h3");
   const bodyRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);

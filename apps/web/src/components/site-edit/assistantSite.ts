@@ -103,8 +103,14 @@ export function welcomeFor(caps: Capabilities): string {
   return `سلام! هر تغییری در سایتت بخواهی کافی است بنویسی. در قالب ${caps.templateName} این کارها را برایت انجام می‌دهم: ${can.join("؛ ")}. متن و عکس‌ها را هم با کلیک روی خودشان در صفحه عوض کن.${tail}`;
 }
 
-/** Ready-made requests that fit this template. */
-export function suggestionsFor(caps: Capabilities): string[] {
+/** Ready-made requests that fit this template, in the site's language (the model reads both). */
+export function suggestionsFor(caps: Capabilities, locale: "fa" | "en" = "fa"): string[] {
+  if (locale === "en") {
+    const en = ["Dark mode", "Warmer colours", "Bigger text"];
+    if (caps.add.some((a) => a.kind === "project")) en.push("Add a project");
+    en.push("What can you do?");
+    return en.slice(0, 5);
+  }
   const out = ["حالت تیره", "رنگ‌ها گرم‌تر"];
   const shown = caps.blocks.find((b) => b.visible);
   if (shown) out.push(`${shown.label.replace(/^بخش\s+/, "")} را حذف کن`);

@@ -1,6 +1,8 @@
-// Loads and saves one resume for an editor page. The id "new" is a draft: nothing is stored
-// until the user presses Save, so browsing templates never fills "My resumes" with empty items.
-// After the first save the draft becomes a normal resume and changes are saved automatically.
+// Loads and saves one resume for an editor page. The id "new" is a draft: nothing is stored on the
+// server until the user presses Save, so browsing templates never fills "My resumes" with empty items,
+// and a visitor can try a template without signing in. A draft is kept in this tab (sessionStorage) so
+// its changes survive signing in to save or order it. After the first save it becomes a normal resume
+// and changes are saved automatically.
 
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -11,6 +13,29 @@ import { ApiError, api } from "../../api";
 export type SaveState = "idle" | "draft" | "pending" | "saving" | "saved" | "error";
 
 export const DRAFT_ID = "new";
+
+/** This tab's copy of a draft, per template, so signing in midway does not lose the changes. */
+type StoredDraft = { title: string; data: ResumeData; theme: Theme };
+const draftKey = (params: URLSearchParams) => `s4-draft:${params.get("site") ?? params.get("template") ?? ""}`;
+function readDraft(key: string): StoredDraft | null {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    const d = JSON.parse(raw) as StoredDraft;
+    const theme = themeSchema.safeParse(d.theme);
+    return theme.success && d.data ? { title: d.title, data: d.data, theme: theme.data } : null;
+  } catch {
+    return null;
+  }
+}
+function writeDraft(key: string, d: StoredDraft | null) {
+  try {
+    if (d) sessionStorage.setItem(key, JSON.stringify(d));
+    else sessionStorage.removeItem(key);
+  } catch {
+    /* storage full or blocked: the draft simply is not kept */
+  }
+}
 const HEX = /^#[0-9A-F]{6}$/;
 
 /** Theme and title for a draft, from the template and color chosen in the gallery (?template, ?site, ?color). */
@@ -51,10 +76,11 @@ export function useResumeDoc(id: string | undefined, editorPath: (id: string) =>
     if (!id) return;
     skipNextSave.current = true;
     if (isDraft) {
+      const kept = readDraft(draftKey(params));
       const draft = draftFromParams(params);
-      setTitle(draft.title);
-      setData(emptyResume("fa"));
-      setTheme(draft.theme);
+      setTitle(kept?.title ?? draft.title);
+      setData(kept?.data ?? emptyResume("fa"));
+      setTheme(kept?.theme ?? draft.theme);
       setSaveState("draft");
       return;
     }
@@ -77,7 +103,10 @@ export function useResumeDoc(id: string | undefined, editorPath: (id: string) =>
       skipNextSave.current = false;
       return;
     }
-    if (isDraft) return;
+    if (isDraft) {
+      if (theme) writeDraft(draftKey(params), { title, data, theme });
+      return;
+    }
     setSaveState("pending");
     const timer = setTimeout(() => void save(), 800);
     return () => clearTimeout(timer);
@@ -108,6 +137,7 @@ export function useResumeDoc(id: string | undefined, editorPath: (id: string) =>
         const { resume } = await api.createResume(body.title, data.locale);
         await api.updateResume(resume.id, body);
         savedId = resume.id;
+        writeDraft(draftKey(params), null);
         skipNextSave.current = true; // reloading under the new id is not an edit
         navigate(editorPath(savedId), { replace: true });
       } else {

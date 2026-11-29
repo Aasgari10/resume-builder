@@ -1077,7 +1077,8 @@ select {
    never scrolls past the template into empty space. Phones keep normal page scrolling. */
 @media (min-width: 861px) {
   #root:has(.site-editor) { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
-  #root:has(.site-editor) > main { flex: 1; min-height: 0; max-width: none; padding: 10px 12px; display: flex; flex-direction: column; }
+  /* edge to edge: no light page showing around the editor */
+  #root:has(.site-editor) > main { flex: 1; min-height: 0; max-width: none; padding: 0; display: flex; flex-direction: column; }
   .site-editor { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .site-editor .ws:not(.full) { flex: 1; height: auto; min-height: 0; }
 }
@@ -1434,6 +1435,7 @@ select {
 
 /* The site editor fills the whole window: no page margins, no outer frame */
 .editor-main { padding: 0; margin: 0; max-width: none; }
+body:has(.site-editor) { background: #14111f; }
 .editor-main .ws { height: 100vh; height: 100dvh; min-height: 0; border: none; border-radius: 0; }
 
 /* Vertical scrollbars of the editor on the right: the scrolling box runs left-to-right, its content right-to-left */
@@ -1581,8 +1583,9 @@ select {
 .ws-bar .ws-seg { background: #14111f; border-color: #4a4366; }
 .ws-bar .ws-seg button { border: none; background: transparent; }
 .ws-bar .ws-seg button[aria-pressed="true"] { background: #f4be6a; color: #2b1e0e; box-shadow: none; }
-.ws-bar .btn.small { background: #2e2a28; color: #f4be6a; box-shadow: inset 0 0 0 1px rgb(244 190 106 / 0.35); border: none; }
-.ws-bar .btn.small.so-order-btn { background: linear-gradient(#ffe2a6, #f4be6a); color: #2b1e0e; font-weight: 800; box-shadow: 0 0 14px rgb(244 190 106 / 0.3); }
+.ws-bar .btn.small { background: rgb(255 255 255 / 0.04); color: #efe4d0; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); border: none; }
+.ws-bar .btn.small.so-order-btn { border: 1px solid transparent; color: #fff6e8; font-weight: 700; background: linear-gradient(#272039, #272039) padding-box, linear-gradient(120deg, #f4be6a, #ff9ec4 55%, #7fe7e1) border-box; box-shadow: 0 4px 14px rgb(0 0 0 / 0.35); }
+.ws-bar .btn.small.so-order-btn:hover { background: linear-gradient(#30284a, #30284a) padding-box, linear-gradient(120deg, #f4be6a, #ff9ec4 55%, #7fe7e1) border-box; }
 .ws-back span { margin-inline-start: 2px; }
 @media (max-width: 700px) { .ws-logo, .ws-back span { display: none; } }
 
