@@ -1,5 +1,6 @@
-import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { RequireAuth, useAuth } from "./auth";
+import { DRAFT_ID } from "./components/editor/useResumeDoc";
 import { ComingSoon } from "./landing/ComingSoon";
 import { Landing } from "./landing/Landing";
 import { About } from "./site4site/About";
@@ -129,14 +130,8 @@ export function App() {
               </RequireAuth>
             }
           />
-          <Route
-            path="/resume/new"
-            element={
-              <RequireAuth>
-                <NewResume />
-              </RequireAuth>
-            }
-          />
+          {/* trying a template needs no account; saving or ordering it does */}
+          <Route path="/resume/new" element={<NewResume />} />
           <Route path="*" element={<Navigate to="/resume" replace />} />
         </Routes>
       </ResumeHub>
@@ -172,14 +167,7 @@ export function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/dashboard" element={<Navigate to="/resume/mine" replace />} />
-          <Route
-            path="/resumes/:id"
-            element={
-              <RequireAuth>
-                <Editor />
-              </RequireAuth>
-            }
-          />
+          <Route path="/resumes/:id" element={<DraftOrSignedIn />} />
           <Route
             path="/admin"
             element={
@@ -200,5 +188,17 @@ export function App() {
         </Routes>
       </main>
     </>
+  );
+}
+
+/** The site editor: a new draft is open to everyone (trying a template), a saved site only to its owner. */
+function DraftOrSignedIn() {
+  const { id } = useParams<{ id: string }>();
+  return id === DRAFT_ID ? (
+    <Editor />
+  ) : (
+    <RequireAuth>
+      <Editor />
+    </RequireAuth>
   );
 }

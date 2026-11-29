@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../auth";
 import phoneArt from "./art/building-phone.svg?raw";
-import { CONTACT, CONTACT_LINKS, Icon, UNITS, type IconName, type UnitKey } from "./units";
+import { CONTACT, CONTACT_LINKS, Icon, TRUST_BADGES, UNITS, type IconName, type UnitKey } from "./units";
 
 import "./site4site.css";
 
@@ -204,10 +204,15 @@ export function Footer() {
 
           <div className="s4-copy">
             <span>© ۱۴۰۵ site4site · همه‌ی حقوق محفوظ است</span>
-            <div className="s4-trust" aria-label="نمادهای اعتماد">
-              <span>نماد اعتماد</span>
-              <span>ساماندهی</span>
-            </div>
+            {TRUST_BADGES.length > 0 && (
+              <div className="s4-trust" aria-label="نمادهای اعتماد">
+                {TRUST_BADGES.map((t) => (
+                  <a key={t.href} href={t.href} target="_blank" rel="noopener noreferrer" title={t.label}>
+                    <img src={t.img} alt={t.label} referrerPolicy="origin" />
+                  </a>
+                ))}
+              </div>
+            )}
             <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
               بالای ساختمان ↑
             </button>

@@ -4,7 +4,8 @@
 export function sniffAudio(bytes: Buffer): { mime: string; ext: string } | null {
   if (bytes.length < 12) return null;
   if (bytes.toString("ascii", 0, 3) === "ID3" || (bytes[0] === 0xff && (bytes[1]! & 0xe0) === 0xe0)) return { mime: "audio/mpeg", ext: "mp3" };
-  if (bytes.toString("ascii", 4, 8) === "ftyp") return { mime: "audio/mp4", ext: "m4a" };
+  // MP4 container: only the audio brands (M4A, M4B), so a video file is not stored as sound.
+  if (bytes.toString("ascii", 4, 8) === "ftyp" && /^M4[AB] $/.test(bytes.toString("ascii", 8, 12))) return { mime: "audio/mp4", ext: "m4a" };
   if (bytes.toString("ascii", 0, 4) === "OggS") return { mime: "audio/ogg", ext: "ogg" };
   return null;
 }

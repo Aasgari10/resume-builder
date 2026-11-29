@@ -84,8 +84,8 @@ export function About() {
             <small>قالب آماده</small>
           </div>
           <div>
-            <b>{fa(48)}</b>
-            <small>ساعت تا تحویل</small>
+            <b>{fa(1)} ماه</b>
+            <small>پشتیبانی بعد از تحویل</small>
           </div>
           <div>
             <b>رایگان</b>
@@ -111,7 +111,7 @@ export function About() {
 
       <section className="ab-try" aria-labelledby="ab-try-h">
         <div className="ab-try-text">
-          <span className="ab-try-tag">رایگان، پیش از هر پرداختی</span>
+          <span className="ab-try-tag">بدون ثبت‌نام و رایگان</span>
           <h2 id="ab-try-h">قبل از خرید، یک روز صاحب سایت باشید</h2>
           <p>
             هر قالب این‌جا یک سایت واقعی و کامل است، نه یک عکس. بازش کنید و مثل صاحب همان کسب‌وکار با پنل مدیریتش کار کنید: محصول یا خدمت اضافه کنید، متن‌ها و

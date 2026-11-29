@@ -144,7 +144,7 @@ export function AssistantChat({ theme, locale, onChange, capabilities, data, onD
 
       {messages.length === 0 && (
         <div className="row gap wrap">
-          {suggestionsFor(capabilities).map((s) => (
+          {suggestionsFor(capabilities, locale).map((s) => (
             <button key={s} type="button" className="chip" disabled={busy || exhausted} onClick={() => void send(s)}>
               {s}
             </button>

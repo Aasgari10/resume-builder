@@ -1,9 +1,11 @@
 // Website editor: the live site fills the screen and is edited by clicking its texts and pictures;
 // the side panel holds the AI assistant. Changes are saved automatically. Customers do not publish:
-// "ثبت سفارش" sends the design to the team (see components/siteOrders).
+// "ثبت سفارش" sends the design to the team (see components/siteOrders). A new site can be tried without
+// signing in; saving or ordering it asks for sign-in first and comes back here with the changes kept.
 
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { useAuth } from "../auth";
 import { DEFAULT_PORTFOLIO_TEMPLATE_ID, getTemplate } from "@rb/templates";
 import { Preview } from "../components/Preview";
 import { SAVE_LABELS, useResumeDoc } from "../components/editor/useResumeDoc";
@@ -16,6 +18,15 @@ export function Editor() {
   const { isDraft, title, setTitle, data, setData, theme, setTheme, loadError, saveState, saveError, save } = doc;
   const [ordering, setOrdering] = useState(false);
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const location = useLocation();
+  /** A guest trying a template: sign in first, then come back to this draft. */
+  const needSignIn = () => {
+    if (user) return false;
+    toast("برای ذخیره یا سفارش، وارد شوید؛ تغییراتتان می‌ماند");
+    navigate("/login", { state: { from: location.pathname + location.search } });
+    return true;
+  };
 
   // Older single-page templates have no click-to-edit; such sites move to the default editable template.
   useEffect(() => {
@@ -42,7 +53,8 @@ export function Editor() {
         <button
           className="btn small"
           onClick={async () => {
-            if (await save()) toast("✓ در «رزومه‌های من» ذخیره شد");
+            if (needSignIn()) return;
+            if (await save()) toast("✓ ذخیره شد");
           }}
           disabled={saveState === "saving"}
         >
@@ -53,7 +65,7 @@ export function Editor() {
           PDF
         </Link>
       )}
-      <button className="btn small so-order-btn" onClick={() => setOrdering(true)}>
+      <button className="btn small so-order-btn" onClick={() => !needSignIn() && setOrdering(true)}>
         ثبت سفارش
       </button>
     </>
