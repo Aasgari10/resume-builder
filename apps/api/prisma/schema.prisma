@@ -551,7 +551,7 @@ enum SupportTicketStatus {
 // dislike); only an admin answers, and an admin can remove a comment.
 model TemplateComment {
   id         String    @id @default(cuid())
-  templateId String // a site template id from @rb/templates
+  templateId String // the subject: a site template id from @rb/templates, or "blog:<BlogPost id>"
   userId     String
   text       String
   reply      String? // the admin's answer

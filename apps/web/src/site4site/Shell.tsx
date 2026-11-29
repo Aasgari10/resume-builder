@@ -23,7 +23,7 @@ function AccountLink({ className }: { className: string }) {
   return user ? (
     <Link to="/account" className={className}>
       <Icon name="register" />
-      حساب من
+      داشبورد
     </Link>
   ) : (
     <Link to="/login" className={className}>
@@ -149,7 +149,7 @@ export function Footer() {
       title: "کمک",
       links: [
         ...UNITS.slice(4).map((u) => ({ to: u.path, label: u.label })),
-        { to: "/account", label: "حساب من" },
+        { to: "/account", label: "داشبورد" },
         { to: "/account/orders", label: "سفارش‌های من" },
       ],
     },

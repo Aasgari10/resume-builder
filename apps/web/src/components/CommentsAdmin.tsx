@@ -1,5 +1,5 @@
-// Admin tab: comments on site templates, unanswered first. The admin answers (or changes the answer) and
-// removes; likes and dislikes are shown, not changed.
+// Admin tab: comments on site templates and blog posts, unanswered first. The admin answers (or changes the
+// answer) and removes; likes and dislikes are shown, not changed.
 
 import { useEffect, useState } from "react";
 import { getTemplate } from "@rb/templates";
@@ -8,9 +8,11 @@ import { formatDate } from "../format";
 
 const fa = (n: number) => n.toLocaleString("fa-IR");
 
-function templateName(id: string): string {
+/** What a comment is about: "قالب: …" or "بلاگ: …". */
+function subjectName(id: string, posts: Map<string, string>): string {
+  if (id.startsWith("blog:")) return `بلاگ: ${posts.get(id.slice(5)) ?? "نوشته‌ی حذف‌شده"}`;
   try {
-    return getTemplate(id).name;
+    return `قالب: ${getTemplate(id).name}`;
   } catch {
     return id;
   }
@@ -18,23 +20,33 @@ function templateName(id: string): string {
 
 export function CommentsAdmin() {
   const [onlyOpen, setOnlyOpen] = useState(false);
+  const [kind, setKind] = useState<"" | "templates" | "blog">("");
+  const [posts, setPosts] = useState<Map<string, string>>(new Map());
   const [page, setPage] = useState(1);
   const [data, setData] = useState<{ items: AdminTemplateComment[]; pages: number; total: number; unanswered: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => setPage(1), [onlyOpen]);
+  useEffect(() => {
+    api.blog.adminList().then((r) => setPosts(new Map(r.posts.map((p) => [p.id, p.title]))), () => {});
+  }, []);
+  useEffect(() => setPage(1), [onlyOpen, kind]);
   useEffect(() => {
     api.comments
-      .adminList(page, onlyOpen)
+      .adminList(page, onlyOpen, kind || undefined)
       .then(setData)
       .catch((e) => setError(e instanceof ApiError ? e.message : "خطا در بارگذاری"));
-  }, [page, onlyOpen]);
+  }, [page, onlyOpen, kind]);
 
   const put = (c: AdminTemplateComment) => setData((d) => d && { ...d, items: d.items.map((x) => (x.id === c.id ? c : x)) });
 
   return (
     <div className="card stack">
       <div className="row gap wrap">
+        <select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} aria-label="کجا">
+          <option value="">همه‌ی نظرها</option>
+          <option value="templates">قالب‌ها</option>
+          <option value="blog">بلاگ</option>
+        </select>
         <label className="row gap small">
           <input type="checkbox" checked={onlyOpen} onChange={(e) => setOnlyOpen(e.target.checked)} />
           فقط نظرهای بی‌پاسخ
@@ -49,7 +61,7 @@ export function CommentsAdmin() {
       {data?.items.length === 0 && <p className="muted center">نظری نیست.</p>}
       <ul className="cma-list">
         {data?.items.map((c) => (
-          <Row key={c.id} c={c} onChange={put} onRemoved={() => setData((d) => d && { ...d, items: d.items.filter((x) => x.id !== c.id), total: d.total - 1 })} />
+          <Row key={c.id} c={c} subject={subjectName(c.templateId, posts)} onChange={put} onRemoved={() => setData((d) => d && { ...d, items: d.items.filter((x) => x.id !== c.id), total: d.total - 1 })} />
         ))}
       </ul>
       {data && data.pages > 1 && (
@@ -69,7 +81,7 @@ export function CommentsAdmin() {
   );
 }
 
-function Row({ c, onChange, onRemoved }: { c: AdminTemplateComment; onChange: (c: AdminTemplateComment) => void; onRemoved: () => void }) {
+function Row({ c, subject, onChange, onRemoved }: { c: AdminTemplateComment; subject: string; onChange: (c: AdminTemplateComment) => void; onRemoved: () => void }) {
   const [text, setText] = useState(c.reply ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -90,7 +102,7 @@ function Row({ c, onChange, onRemoved }: { c: AdminTemplateComment; onChange: (c
   return (
     <li className="cma-item">
       <div className="row gap wrap cma-meta">
-        <b>{templateName(c.templateId)}</b>
+        <b>{subject}</b>
         <span className="muted small">
           {c.author} · <span className="ltr">{c.phone}</span> · {formatDate(c.createdAt)} · 👍 {fa(c.likes)} · 👎 {fa(c.dislikes)}
         </span>
