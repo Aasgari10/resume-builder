@@ -33,28 +33,17 @@ type Meta = {
   title: string;
   kind: string;
   category: Category;
-  features: string[];
 };
 
-/** "برگ (کتاب‌فروشی)" → title «برگ», kind «کتاب‌فروشی»; the category and features come from what the template can do. */
+/** "برگ (کتاب‌فروشی)" → title «برگ», kind «کتاب‌فروشی»; the category comes from what the template can do. */
 function metaOf(t: TemplateDefinition): Meta {
   const m = /^(.*?)\s*\((.*)\)$/.exec(t.name);
   const category: Category = t.bookings ? "booking" : t.shop ? "shop" : "personal";
-  const features = [
-    t.shop && !t.bookings && "سبد خرید",
-    t.bookings && "رزرو آنلاین",
-    t.menu && "منوی دیجیتال",
-    t.services && "فهرست خدمات",
-    t.shop && "حساب مشتری",
-    t.optionalPages?.length && "صفحه‌های دلخواه",
-    "پنل مدیریت",
-  ].filter(Boolean) as string[];
   return {
     t,
     title: m ? m[1]! : t.name,
     kind: m ? m[2]! : category === "personal" ? "سایت شخصی و رزومه" : "",
     category,
-    features: features.slice(0, 4),
   };
 }
 
@@ -199,7 +188,7 @@ export function Templates() {
 
   const order = (m: Meta) => navigate(`/resume/new?site=${m.t.id}&color=${encodeURIComponent(showcaseColor(m.t.id))}`);
   const query = q.trim();
-  const shown = all.filter((m) => (cat === "all" || m.category === cat) && (!query || `${m.t.name} ${m.kind} ${m.features.join(" ")}`.includes(query)));
+  const shown = all.filter((m) => (cat === "all" || m.category === cat) && (!query || `${m.t.name} ${m.kind}`.includes(query)));
   const allPhones = shown.length > 0 && shown.every((m) => phones[m.t.id]);
   const setAll = (on: boolean) => setPhones(Object.fromEntries(shown.map((m) => [m.t.id, on])));
 
@@ -358,11 +347,6 @@ function Showcase({ items, wide, onOrder, onPreview }: { items: Meta[]; wide: bo
           <span className="s4-tag">{CATEGORIES.find((c) => c.key === m.category)!.label}</span>
         </div>
         <small>{m.kind}</small>
-        <div className="tp-feats">
-          {m.features.map((f) => (
-            <span key={f}>{f}</span>
-          ))}
-        </div>
         <div className="tp-acts">
           <button type="button" className="s4-btn ghost" onClick={() => onPreview(m)}>
             پیش‌نمایش کامل
@@ -436,22 +420,16 @@ function Frame({
           </>
         )}
       </div>
-      <div className="tp-info">
+      <div className="tp-label">
         <div>
           <b>{m.title}</b>
           <small>{m.kind}</small>
         </div>
-        <span className="s4-tag">{CATEGORIES.find((c) => c.key === m.category)!.label}</span>
-      </div>
-      <div className="tp-feats">
-        {m.features.map((f) => (
-          <span key={f}>{f}</span>
-        ))}
-        <button type="button" className="tp-cm" onClick={onComments}>
+        <button type="button" className="tp-cm" onClick={onComments} aria-label={comments ? `${comments.toLocaleString("fa-IR")} نظر درباره‌ی ${m.title}` : `نظر درباره‌ی ${m.title}`}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 5h16v11H9l-5 4z" />
           </svg>
-          {comments ? `${comments.toLocaleString("fa-IR")} نظر` : "نظر بدهید"}
+          {comments ? comments.toLocaleString("fa-IR") : "نظر"}
         </button>
       </div>
       <div className="tp-acts">
