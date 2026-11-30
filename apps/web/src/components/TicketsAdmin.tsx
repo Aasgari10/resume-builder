@@ -2,6 +2,7 @@
 // below, every ticket, unread first, and the conversation with the customer when one is opened.
 
 import { useEffect, useState } from "react";
+import { refreshNotes } from "../notify";
 import { ApiError, api, type Ticket, type TicketStatus, type TicketSummary } from "../api";
 import { formatDate } from "../format";
 import { OrderThread } from "./siteOrders";
@@ -40,6 +41,7 @@ export function TicketsAdmin() {
       .ticket(openId)
       .then((r) => {
         setOpen(r.ticket);
+        refreshNotes();
         setData((d) => d && { ...d, items: d.items.map((t) => (t.id === openId ? { ...t, unreadByAdmin: false } : t)) });
       })
       .catch((e) => setError(e instanceof ApiError ? e.message : "تیکت پیدا نشد"));

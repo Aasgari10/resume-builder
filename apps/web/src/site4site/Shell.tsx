@@ -2,6 +2,7 @@
 // the bulb-and-plate header, and the sidewalk with the footer under the page.
 
 import { useEffect, useState, type ReactNode } from "react";
+import { Badge, noteTotal, useNotes } from "../notify";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../auth";
 import phoneArt from "./art/building-phone.svg?raw";
@@ -20,10 +21,12 @@ function Logo() {
 /** Where the account button leads: the login page, or the customer's own dashboard once signed in. */
 function AccountLink({ className }: { className: string }) {
   const { user } = useAuth();
+  const n = noteTotal(useNotes());
   return user ? (
     <Link to="/account" className={className}>
       <Icon name="dashboard" />
       داشبورد
+      <Badge n={n} label={`${n.toLocaleString("fa-IR")} خبر تازه`} />
     </Link>
   ) : (
     <Link to="/login" className={className}>
@@ -46,6 +49,9 @@ function TopBar({ current }: { current?: UnitKey }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
   const here = UNITS.find((u) => u.key === current);
+  // Keeps the badge numbers fresh on every page of the site.
+  const notes = useNotes(true);
+  const unitBadge = (key: UnitKey) => (key === "support" ? notes?.tickets ?? 0 : 0);
 
   return (
     <>
@@ -58,6 +64,7 @@ function TopBar({ current }: { current?: UnitKey }) {
                 <path d={u.icon} />
               </svg>
               <span>{u.label}</span>
+              <Badge n={unitBadge(u.key)} label="پاسخ تازه به تیکت" />
             </NavLink>
           ))}
         </nav>
@@ -70,8 +77,9 @@ function TopBar({ current }: { current?: UnitKey }) {
             {here.label}
           </span>
         )}
-        <button type="button" className="s4-menu-btn" onClick={() => setOpen(true)} aria-label="منو" aria-expanded={open}>
+        <button type="button" className="s4-menu-btn" onClick={() => setOpen(true)} aria-label={noteTotal(notes) ? "منو، خبر تازه دارید" : "منو"} aria-expanded={open}>
           <Icon name="menu" />
+          {noteTotal(notes) > 0 && <i className="nt-dot" aria-hidden="true" />}
         </button>
       </header>
       {/* outside the header: its backdrop blur would pin the drawer inside the bar */}
@@ -91,6 +99,7 @@ function TopBar({ current }: { current?: UnitKey }) {
                   <path d={u.icon} />
                 </svg>
                 {u.label}
+                <Badge n={unitBadge(u.key)} label="پاسخ تازه به تیکت" />
               </NavLink>
             ))}
             <AccountLink className="s4-drawer-login" />

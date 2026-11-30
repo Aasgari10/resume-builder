@@ -3,6 +3,7 @@
 // admin can stop new tickets from the panel, and open ones carry on.
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { refreshNotes } from "../notify";
 import { Link } from "react-router-dom";
 import { ApiError, api, type SiteOrderSummary, type SupportInfo, type Ticket, type TicketSummary, type TicketTopic } from "../api";
 import { useAuth } from "../auth";
@@ -109,6 +110,7 @@ export function Desk({ info }: { info: SupportInfo }) {
       .get(openId)
       .then((r) => {
         setOpen(r.ticket);
+        refreshNotes();
         setTickets((list) => list?.map((t) => (t.id === openId ? { ...t, unreadByUser: false } : t)) ?? list);
       })
       .catch((e) => setError(e instanceof ApiError ? e.message : "تیکت پیدا نشد"));
