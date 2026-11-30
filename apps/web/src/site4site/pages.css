@@ -71,7 +71,8 @@
 @media (min-width: 1000px) { .tp-all { margin-top: 56px; font-size: 26px; } .tp-search { height: 54px; } }
 
 /* gallery */
-.tp-grid { display: grid; gap: 40px 34px; padding-top: 8px; }
+/* minmax(0, 1fr): a card never widens its column past the screen (narrow phones) */
+.tp-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px 34px; padding-top: 8px; }
 @media (min-width: 700px) { .tp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1000px) { .tp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .tp-art { position: relative; margin-top: 40px; }
