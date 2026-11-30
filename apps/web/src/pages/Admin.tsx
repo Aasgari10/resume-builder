@@ -23,6 +23,7 @@ import { CommentsAdmin } from "../components/CommentsAdmin";
 import { TicketsAdmin } from "../components/TicketsAdmin";
 import { formatToman } from "../format";
 import { AI_ENABLED } from "../features";
+import { Badge, markSeen, useNotes } from "../notify";
 
 type Tab = "overview" | "siteOrders" | "tickets" | "comments" | "blog" | "orders" | "users" | "templates" | "sites" | "ai" | "waitlist";
 
@@ -48,6 +49,13 @@ const errorText = (e: unknown) => (e instanceof ApiError ? e.message : "خطای
 export function Admin() {
   const { user } = useAuth();
   const [tab, setTab] = useState<Tab>("overview");
+  const notes = useNotes()?.admin;
+  const count: Partial<Record<Tab, number>> = notes ? { siteOrders: notes.siteOrders, tickets: notes.tickets, comments: notes.comments, users: notes.users, waitlist: notes.waitlist } : {};
+  // Lists without per-item flags count as seen once their tab is opened.
+  useEffect(() => {
+    if ((tab === "comments" || tab === "users" || tab === "waitlist") && count[tab]) markSeen(tab);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, count[tab]]);
 
   if (user?.role !== "ADMIN") return <p className="center muted">صفحه پیدا نشد</p>;
 
@@ -64,6 +72,7 @@ export function Admin() {
         {TABS.map((t) => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
             {t.label}
+            <Badge n={count[t.id] ?? 0} />
           </button>
         ))}
       </div>

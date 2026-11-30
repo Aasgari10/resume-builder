@@ -2,6 +2,7 @@
 // design as it was when ordered, the status (which the customer sees) and the thread with the customer.
 
 import { useEffect, useState } from "react";
+import { refreshNotes } from "../notify";
 import { getTemplate } from "@rb/templates";
 import { ApiError, api, type AdminSiteOrder, type SiteOrderStatus, type SiteOrderSummary } from "../api";
 import { formatDate } from "../format";
@@ -41,6 +42,7 @@ export function SiteOrdersAdmin() {
       .siteOrder(openId)
       .then((r) => {
         setOpen(r.order);
+        refreshNotes();
         setData((d) => d && { ...d, items: d.items.map((o) => (o.id === openId ? { ...o, unreadByAdmin: false } : o)) });
       })
       .catch((e) => setError(e instanceof ApiError ? e.message : "سفارش پیدا نشد"));

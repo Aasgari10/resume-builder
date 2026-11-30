@@ -6,6 +6,7 @@
 //   /account/profile    name, email (the phone is the login)
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Badge, markSeen, noteTotal, refreshNotes, useNotes } from "../notify";
 import { Link, NavLink, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError, api, type SiteOrder, type SiteOrderStatus, type SiteOrderSummary, type SupportInfo, type TicketSummary } from "../api";
 import { useAuth } from "../auth";
@@ -34,6 +35,8 @@ export function Account({ section }: { section: Section }) {
   const { user, loading, logout } = useAuth();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
+  const notes = useNotes();
+  const menuCount: Partial<Record<Section, number>> = { orders: notes?.orders ?? 0, tickets: notes?.tickets ?? 0 };
   useEffect(() => {
     document.title = `${TITLE[section]} | site4site`;
   }, [section]);
@@ -63,6 +66,7 @@ export function Account({ section }: { section: Section }) {
                 <path d={m.d} />
               </svg>
               {m.label}
+              <Badge n={menuCount[m.key] ?? 0} />
             </NavLink>
           ))}
           <span className="ac-sep" />
@@ -72,6 +76,7 @@ export function Account({ section }: { section: Section }) {
                 <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4" />
               </svg>
               پنل مدیریت
+              <Badge n={notes?.admin ? noteTotal({ ...notes, orders: 0, tickets: 0, replies: [] }) : 0} />
             </Link>
           )}
           <button
@@ -115,6 +120,38 @@ function Glyph({ d }: { d: string }) {
   );
 }
 
+/** Answers from the team to the reader's comments on templates and blog posts, until one is opened. */
+function Replies() {
+  const replies = useNotes()?.replies ?? [];
+  if (replies.length === 0) return null;
+  return (
+    <section className="ac-replies" aria-label="پاسخ به نظرهای شما">
+      <h2 className="ac-h">
+        پاسخ به نظرهای شما <Badge n={replies.length} />
+      </h2>
+      <ul>
+        {replies.map((r) => (
+          <li key={r.id}>
+            <Link to={r.to} onClick={() => markSeen("replies")}>
+              <span className="ic">
+                <Glyph d={ICON.news} />
+              </span>
+              <span className="tx">
+                <b>{r.title}</b>
+                <small>«{r.text}»</small>
+              </span>
+              <em>دیدن پاسخ ←</em>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <button type="button" className="ac-replies-x" onClick={() => markSeen("replies")}>
+        همه را دیدم
+      </button>
+    </section>
+  );
+}
+
 /** The road of an order, without "canceled". */
 const STEPS: SiteOrderStatus[] = ["NEW", "CONFIRMED", "BUILDING", "DELIVERED"];
 
@@ -141,7 +178,7 @@ function Summary({ admin }: { admin: boolean }) {
   const stats = [
     { to: "/account/orders", n: live.length, label: "سفارش در جریان", hint: "سفارش‌ها", tone: "amber", d: ICON.order },
     { to: "/account/tickets", n: openTickets, label: "تیکت باز", hint: "تیکت‌ها", tone: "teal", d: ICON.ticket },
-    { to: news ? "/account/orders" : "/account", n: news, label: "پیام تازه", hint: news ? "خواندن" : "خبری نیست", tone: "pink", d: ICON.news },
+    { to: orders.some((o) => o.unreadByUser) ? "/account/orders" : news ? "/account/tickets" : "/account", n: news, label: "پیام تازه", hint: news ? "خواندن" : "خبری نیست", tone: "pink", d: ICON.news },
   ];
   const current = live[0];
   const step = current ? STEPS.indexOf(current.status) : -1;
@@ -180,6 +217,8 @@ function Summary({ admin }: { admin: boolean }) {
           </ol>
         </Link>
       )}
+
+      <Replies />
 
       <h2 className="ac-h">آخرین اتفاق‌ها</h2>
       {feed.length === 0 ? (
@@ -266,6 +305,7 @@ function Orders() {
       .get(openId)
       .then((r) => {
         setOpen(r.order);
+        refreshNotes();
         setOrders((list) => list?.map((o) => (o.id === openId ? { ...o, unreadByUser: false } : o)) ?? list);
       })
       .catch((e) => setError(e instanceof ApiError ? e.message : "سفارش پیدا نشد"));

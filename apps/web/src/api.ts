@@ -338,6 +338,15 @@ export type AdminBlogPost = { id: string; slug: string; title: string; summary: 
 export type BlogInput = { title: string; slug?: string; summary: string; body: string; coverUrl?: string | null; published: boolean };
 export type SiteOrderInput = { resumeId: string; name: string; phone: string; business?: string; note?: string; tier: SiteOrderTier };
 
+/** What is new for the signed-in user (and, for an admin, in the panel). */
+export type Notes = {
+  orders: number;
+  tickets: number;
+  replies: { id: string; text: string; at: string; title: string; to: string }[];
+  admin: { siteOrders: number; tickets: number; comments: number; users: number; waitlist: number } | null;
+};
+export type NoteKind = "replies" | "comments" | "users" | "waitlist";
+
 export const api = {
   requestOtp: (phone: string) =>
     request<{ ok: true; expiresInSeconds: number; devCode?: string }>("POST", "/auth/request-otp", { phone }),
@@ -469,6 +478,11 @@ export const api = {
     remove: (id: string) => request<{ ok: true }>("DELETE", `/admin/template-comments/${encodeURIComponent(id)}`),
     adminList: (page: number, unanswered?: boolean, kind?: "templates" | "blog") =>
       request<Paged<AdminTemplateComment> & { unanswered: number }>("GET", `/admin/template-comments${qs({ page, unanswered: unanswered ? 1 : undefined, kind })}`),
+  },
+
+  notifications: {
+    get: () => request<Notes>("GET", "/notifications"),
+    seen: (kind: NoteKind) => request<{ ok: true }>("POST", "/notifications/seen", { kind }),
   },
 
   support: {

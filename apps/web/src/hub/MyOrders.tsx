@@ -2,6 +2,7 @@
 // "?open=<id>" opens an order (the editor sends the customer here right after ordering).
 
 import { useCallback, useEffect, useState } from "react";
+import { refreshNotes } from "../notify";
 import { Link, useSearchParams } from "react-router-dom";
 import { ApiError, api, type SiteOrder, type SiteOrderSummary } from "../api";
 import { OrderThread, StatusPill } from "../components/siteOrders";
@@ -28,6 +29,7 @@ export function MyOrders() {
       .get(openId)
       .then((r) => {
         setOpen(r.order);
+        refreshNotes();
         // Opening marks the news as read.
         setOrders((list) => list?.map((o) => (o.id === openId ? { ...o, unreadByUser: false } : o)) ?? list);
       })
