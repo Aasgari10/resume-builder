@@ -116,7 +116,7 @@ function Glyph({ d }: { d: string }) {
 }
 
 /** The road of an order, without "canceled". */
-const STEPS: SiteOrderStatus[] = ["NEW", "REVIEWING", "BUILDING", "DELIVERED"];
+const STEPS: SiteOrderStatus[] = ["NEW", "CONFIRMED", "BUILDING", "DELIVERED"];
 
 /** Counters, the order in progress with its steps, the latest news from orders and tickets, and shortcuts. */
 function Summary({ admin }: { admin: boolean }) {

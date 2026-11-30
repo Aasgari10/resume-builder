@@ -10,8 +10,10 @@
 .tp-show { margin-top: 0; }
 .tp-stage { position: relative; height: 450px; margin: 0 -16px; overflow: hidden; }
 .tp-beam { position: absolute; top: -40px; left: 50%; width: 420px; height: 500px; translate: -50% 0; pointer-events: none; clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); filter: blur(12px); background: linear-gradient(transparent, rgb(255 226 166 / 0.16) 22%, rgb(255 226 166 / 0.05) 85%, transparent); }
-.tp-plinth { position: absolute; left: 16px; right: 16px; bottom: 0; z-index: 0; height: 34px; border-radius: 6px 6px 2px 2px; background: radial-gradient(45% 140% at 50% 0%, rgb(255 226 166 / 0.28), transparent 70%), linear-gradient(#3a3350, #2a2440 30%, #1c182c); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 24px 40px rgb(0 0 0 / 0.5); }
-.tp-plinth::after { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 1px; background: rgb(0 0 0 / 0.35); }
+/* the display shelf: a wooden ledge with a brass edge (like the template frames) and a warm pool of light */
+.tp-plinth { position: absolute; left: 16px; right: 16px; bottom: 0; z-index: 0; height: 34px; border-radius: 4px 4px 2px 2px; background: radial-gradient(40% 160% at 50% 0%, rgb(255 214 150 / 0.45), transparent 70%), linear-gradient(#a8865a, #7a5d38 18%, #5b4429 60%, #3f2f1d); box-shadow: inset 0 2px 0 #e2c48a, inset 0 3px 0 rgb(0 0 0 / 0.25), 0 26px 44px rgb(0 0 0 / 0.55), 0 0 60px rgb(255 200 120 / 0.12); }
+.tp-plinth::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; background: radial-gradient(50% 100% at 50% 100%, rgb(255 214 150 / 0.35), transparent 70%); pointer-events: none; }
+.tp-plinth::after { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 1px; background: rgb(0 0 0 / 0.3); box-shadow: 0 1px 0 rgb(255 255 255 / 0.06); }
 .tp-hero { cursor: pointer; position: absolute; left: 50%; bottom: 32px; z-index: 2; translate: -50% 0; animation: tp-in 0.5s ease-out; }
 @keyframes tp-in { from { opacity: 0; translate: -50% 12px; } }
 .tp-new { position: absolute; top: -12px; right: -10px; z-index: 5; padding: 3px 11px; border-radius: 999px; background: var(--pink); color: #2b1020; font-size: 12px; font-weight: 800; box-shadow: 0 0 10px rgb(255 158 196 / 0.6); }
@@ -38,7 +40,7 @@
 .tp-arr { position: absolute; top: 40%; z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: rgb(26 22 48 / 0.6); cursor: pointer; }
 .tp-arr:hover { border-color: var(--amber); color: var(--amber); }
 .tp-arr.r { right: 6px; } .tp-arr.l { left: 6px; }
-.tp-card { position: relative; display: grid; gap: 14px; width: calc(100% - 24px); max-width: 760px; margin: 0 auto; padding: 16px 18px 18px; text-align: center; border-radius: 0 0 14px 14px; background: linear-gradient(#1c182c, #15121f); border: 1px solid rgb(255 255 255 / 0.06); border-top: 0; box-shadow: 0 22px 40px rgb(0 0 0 / 0.45), inset 0 10px 14px -10px rgb(0 0 0 / 0.6); }
+.tp-card { position: relative; display: grid; gap: 14px; width: calc(100% - 24px); max-width: 760px; margin: 0 auto; padding: 16px 18px 18px; text-align: center; border-radius: 0 0 14px 14px; background: linear-gradient(#1c182c, #15121f); border: 1px solid rgb(226 196 138 / 0.18); border-top: 0; box-shadow: 0 22px 40px rgb(0 0 0 / 0.45), inset 0 10px 14px -10px rgb(0 0 0 / 0.6); }
 .tp-card b { display: block; color: #fbebd8; font-size: 22px; font-weight: 800; line-height: 1.4; }
 .tp-card small { display: block; margin-top: 2px; color: var(--muted); font-size: 13.5px; }
 .tp-card .tp-acts { margin: 0; }
@@ -49,7 +51,8 @@
 @media (min-width: 1000px) {
   .tp-stage { height: 486px; margin: 0; }
   .tp-beam { width: 900px; height: 600px; top: -60px; clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); filter: blur(14px); }
-  .tp-plinth { left: 50%; right: auto; width: 1120px; height: 44px; translate: -50% 0; }
+  .tp-plinth { left: 50%; right: auto; width: 1120px; height: 40px; translate: -50% 0; }
+  .tp-plinth::after { top: 14px; }
   .tp-hero, .tp-side { bottom: 44px; }
   .tp-arr.r { right: 0; } .tp-arr.l { left: 0; }
   .tp-card { grid-template-columns: 1fr minmax(0, 380px); align-items: center; gap: 24px; padding: 20px 28px; text-align: start; }
@@ -189,6 +192,13 @@
 
 /* ───────────── Pricing ───────────── */
 .pr-cards { display: grid; gap: 22px; margin-top: 30px; }
+/* tablets: three narrower cards side by side; two columns for the lists */
+@media (min-width: 700px) and (max-width: 999px) {
+  .pr-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .pr-card { padding-inline: 14px; }
+  .pr-inc, .pr-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ac-menu { flex-wrap: wrap; overflow: visible; }
+}
 .pr-card { position: relative; display: grid; justify-items: center; padding: 34px 22px 24px; border-radius: 6px; text-align: center; background: linear-gradient(115deg, rgb(255 255 255 / 0.06), transparent 38%), linear-gradient(#3a3356, #2a2443); box-shadow: 0 0 0 3px var(--brass), 0 0 0 4px var(--brass-dark), 0 18px 36px rgb(0 0 0 / 0.45); }
 /* each package has a lamp over it: the faster the package, the brighter it glows */
 .pr-lamp { position: absolute; top: -9px; left: 50%; width: 46px; height: 9px; translate: -50% 0; border-radius: 0 0 22px 22px; background: #ffd99a; opacity: calc(0.3 + var(--glow) * 0.7); box-shadow: 0 6px calc(10px + var(--glow) * 26px) calc(var(--glow) * 8px) rgb(255 217 154 / calc(var(--glow) * 0.55)); }

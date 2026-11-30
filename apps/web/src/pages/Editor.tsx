@@ -82,7 +82,6 @@ export function Editor() {
           onClose={() => setOrdering(false)}
           onDone={(order) => {
             setOrdering(false);
-            toast(`✓ سفارش ثبت شد؛ کد پیگیری ${order.code}`);
             navigate(`/account/orders?open=${order.id}`);
           }}
         />

@@ -142,8 +142,13 @@
 @media (min-width: 760px) {
   .s4-foot-wrap { padding: 0 40px; }
   .s4-foot-call { grid-template-columns: 1fr auto; align-items: center; padding: 30px 0; }
-  .s4-foot-in { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; padding: 40px 0; }
-  .s4-foot-brand, .s4-foot-col:last-child { grid-column: auto; }
+  /* tablets: the brand on its own row, then the three link columns */
+  .s4-foot-in { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; padding: 40px 0; }
+  .s4-foot-col:last-child { grid-column: auto; }
+}
+@media (min-width: 1000px) {
+  .s4-foot-in { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; }
+  .s4-foot-brand { grid-column: auto; }
   .s4-street { height: 46px; border-top-width: 8px; }
 }
 

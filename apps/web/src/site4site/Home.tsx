@@ -14,7 +14,8 @@ import "./site4site.css";
 import "./home.css";
 
 const fa = (n: number) => n.toLocaleString("fa-IR");
-const WIDE = "(min-width: 1000px)";
+/** The wide street scene needs a wide window; squarer ones (tablets in landscape) get the tall building. */
+const WIDE = "(min-width: 1000px) and (min-aspect-ratio: 7/5)";
 /** How long the light shows before the unit opens. */
 const OPEN_DELAY = 650;
 /** Design width of the wide-screen scene (the height is 900). */

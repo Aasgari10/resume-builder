@@ -19,12 +19,14 @@ import { currentUserId, requireAuth } from "../middleware/auth";
 /** A line of an order's thread. "system" lines record status changes. */
 export type ThreadLine = { from: "customer" | "admin" | "system"; text: string; at: string; status?: SiteOrderStatus };
 
-const STATUSES = ["NEW", "REVIEWING", "BUILDING", "DELIVERED", "CANCELED"] as const;
+const STATUSES = ["NEW", "CONFIRMED", "BUILDING", "DELIVERED", "CANCELED"] as const;
 /** Status names in the customer's SMS (the same words as the site shows). */
-const STATUS_LABEL: Record<SiteOrderStatus, string> = { NEW: "ثبت شد", REVIEWING: "در حال بررسی", BUILDING: "در حال ساخت", DELIVERED: "تحویل شد", CANCELED: "لغو شد" };
+const STATUS_LABEL: Record<SiteOrderStatus, string> = { NEW: "تأیید اولیه", CONFIRMED: "تأیید شده", BUILDING: "در حال ساخت", DELIVERED: "تحویل شد", CANCELED: "لغو شد" };
 /** Orders that are still being worked on; a customer may have only a few of these at once. */
-const OPEN: SiteOrderStatus[] = ["NEW", "REVIEWING", "BUILDING"];
+const OPEN: SiteOrderStatus[] = ["NEW", "CONFIRMED", "BUILDING"];
 const MAX_OPEN_PER_USER = 5;
+/** What the customer reads right after ordering: we call them, then the deposit confirms the order. */
+export const AFTER_ORDER = "سفارش شما ثبت شد و در وضعیت «تأیید اولیه» است. در اسرع وقت با شما تماس می‌گیریم تا جزئیات کار و قیمت نهایی را بگوییم و پرداخت بیعانه را هماهنگ کنیم. بعد از دریافت بیعانه، سفارش «تأیید شده» می‌شود.";
 const MAX_LINES = 200;
 
 const textBody = z.object({ text: z.string().trim().min(1, "پیام خالی است").max(2000) });
@@ -96,7 +98,11 @@ siteOrdersRouter.post(
     };
     for (let i = 0; ; i++) {
       try {
-        const order = await prisma.siteOrder.create({ data: { ...data, code: await newCode() } });
+        const at = new Date().toISOString();
+        // The first line of the thread tells the customer what happens next.
+        const messages = [{ from: "admin", text: AFTER_ORDER, at }] satisfies ThreadLine[];
+        const order = await prisma.siteOrder.create({ data: { ...data, messages, unreadByUser: false, code: await newCode() } });
+        void sendNoticeSms(phone, `site4site: سفارش ${order.code} ثبت شد. در اسرع وقت برای هماهنگی و پرداخت بیعانه با شما تماس می‌گیریم.`);
         // The customer's name stays on their account for the next order.
         await prisma.user.updateMany({ where: { id: userId, name: null }, data: { name: body.name } });
         return void res.status(201).json({ order: summary(order) });

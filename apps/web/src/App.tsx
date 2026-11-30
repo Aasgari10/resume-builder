@@ -1,3 +1,4 @@
+import type React from "react";
 import { Link, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { RequireAuth, useAuth } from "./auth";
 import { DRAFT_ID } from "./components/editor/useResumeDoc";
@@ -191,14 +192,24 @@ export function App() {
   );
 }
 
-/** The site editor: a new draft is open to everyone (trying a template), a saved site only to its owner. */
+/**
+ * The site editor: a new draft is open to everyone (trying a template), a saved site only to its owner.
+ * The same element wraps the editor in both cases, so the first save (which changes the address from
+ * /resumes/new to /resumes/<id>) keeps the editor mounted, with any open dialog.
+ */
 function DraftOrSignedIn() {
   const { id } = useParams<{ id: string }>();
-  return id === DRAFT_ID ? (
-    <Editor />
-  ) : (
-    <RequireAuth>
+  return (
+    <SignInUnless open={id === DRAFT_ID}>
       <Editor />
-    </RequireAuth>
+    </SignInUnless>
   );
+}
+
+function SignInUnless({ open, children }: { open: boolean; children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+  if (open || user) return <>{children}</>;
+  if (loading) return <div className="center muted">در حال بارگذاری…</div>;
+  return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
 }

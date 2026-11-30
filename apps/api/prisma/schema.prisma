@@ -501,8 +501,8 @@ enum SiteOrderTier {
 }
 
 enum SiteOrderStatus {
-  NEW // just placed
-  REVIEWING // the team is looking at it
+  NEW // first confirmation: placed; the team calls and the deposit is awaited
+  CONFIRMED // the deposit was received (paid by card transfer after the call)
   BUILDING
   DELIVERED
   CANCELED
