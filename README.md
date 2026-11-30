@@ -1,6 +1,8 @@
-# Resume Builder
+# site4site
 
-Persian (RTL) first resume and website builder, with English support. Users write their details once, then export a printable PDF resume or publish a website: a personal portfolio, or a site for a small business with a shop, online booking and a management panel.
+The website of **site4site**, a Persian web design studio. Customers browse ready-made website templates, try one in a live editor with their own texts and pictures, and order it. The team calls the customer, builds the site and keeps them posted through the customer's dashboard.
+
+The site is Persian and right-to-left, drawn as a night-time building: each lit window is a page (templates, pricing, about, blog, support, contact).
 
 **Stack:** TypeScript · React · Vite · Node.js · Express · Prisma · PostgreSQL · Zod
 
@@ -9,41 +11,66 @@ Persian (RTL) first resume and website builder, with English support. Users writ
   <img src="docs/screenshots/escape.jpg" width="49%" alt="Escape room template">
 </p>
 <p align="center">
-  <img src="docs/screenshots/editor.jpg" width="49%" alt="Editor with the AI appearance assistant">
-  <img src="docs/screenshots/panel.jpg" width="49%" alt="Management panel">
+  <img src="docs/screenshots/editor.jpg" width="49%" alt="Template editor">
+  <img src="docs/screenshots/panel.jpg" width="49%" alt="A template's management panel">
 </p>
 
-## Features
+## How it works
 
-- **10 printable resume layouts** and **29 website templates**, 18 of them for businesses (shops, cafe, restaurant, salon, clinic, gym, studio, guest house and more), all right-to-left and responsive.
-- **Click-to-edit sites:** texts and pictures are edited directly on the page; every page, section and optional field can be switched off.
-- **AI appearance assistant (switched off for now):** users restyle their site with a Persian sentence; the model returns a JSON theme patch that is validated with Zod and corrected for WCAG contrast (see [AI appearance assistant](#ai-appearance-assistant)).
-- **Business tools:** shop with cart, checkout, coupons and orders; online booking with capacity (per service, room, hour or night); visitor accounts; a management panel with inbox, calendar and reports; a demo mode with reset.
-- **Publishing:** server-rendered pages with a strict Content Security Policy, SEO metadata, subdomains, and payments for premium templates.
-- **site4site storefront:** a night-time building whose windows are the site's units: a template catalog (pictures, live previews, comments with likes and answers from the team), pricing packages, support tickets, contact, a blog, a customer dashboard (`/account`) and the admin panel (`/admin`).
-- **Quality:** shared Zod schemas between API and web, draft and strict validation, unit tests and CI.
+1. **Browse.** `/templates` shows every template with pictures, a live preview and comments (likes, and answers from the team).
+2. **Try.** Opening a template starts the editor at once, without an account. Texts and pictures are edited directly on the page, and any page, section or field can be switched off. The draft stays in the browser until the visitor saves it.
+3. **Order.** Saving or ordering asks for a phone number (one-time code) and a first and last name. The order form offers three packages, which differ only in how soon work starts: «نوبت عادی», «نوبت سریع» and «بدون نوبت».
+4. **Call and deposit.** The order is «تأیید اولیه» and the customer is told the team will call. There is no payment gateway yet: the card number for the deposit is given by phone, and the admin marks the order «تأیید شده» once the deposit arrives.
+5. **Build and deliver.** The admin moves the order on («در حال ساخت», «تحویل شد») and writes in its thread. The customer follows it in the dashboard.
 
-<p align="center">
-  <img src="docs/screenshots/therapy.jpg" width="66%" alt="Psychologist practice template">
-  <img src="docs/screenshots/tanin-phone.jpg" width="24%" alt="Music studio template on a phone">
-</p>
+Customers do not publish sites themselves: the studio builds and publishes them.
+
+## What is in the site
+
+**For visitors and customers**
+- Home: the building, with an intercom to every page.
+- Templates (29 website templates, 18 of them for businesses: shop, cafe, restaurant, salon, clinic, gym, studio, escape room, bookshop, guest house and more), pricing with the three packages, about, contact (phone, WhatsApp, social links).
+- Blog with search, reading time, table of contents, related posts and comments.
+- Support tickets (at most 3 open per customer).
+- Dashboard (`/account`): orders with their status steps and thread, tickets, profile.
+- Notification badges: a count on the dashboard link, on Support and in the dashboard menu when the team answers or changes an order's status; answers to the customer's comments are listed on the dashboard.
+
+**For the team (`/admin`, users with the `ADMIN` role)**
+- Site orders: status, thread with the customer, the customer's design.
+- Tickets, comments (on templates and blog posts), blog posts, users, waitlist, template prices, published sites, payments.
+- Badges on the tabs for new orders, tickets, unanswered comments, new users and waitlist entries.
+
+**Inside the templates**
+Business templates are complete sites: a shop with cart, checkout, coupons and orders; online booking with capacity (per service, room, hour or night); visitor accounts; a management panel with inbox, calendar and reports; and a demo mode with reset, so visitors can try them for real.
+
+**Also in the code, not shown on the site**
+- 10 printable PDF resume layouts and the earlier resume pages (`/resume`), from the project's first version.
+- An AI appearance assistant, switched off (see [AI appearance assistant](#ai-appearance-assistant)).
+- Premium template payments through Zarinpal, kept for when a gateway is added.
+
+## Status
+
+| | |
+|---|---|
+| SMS | **Not connected.** Login codes and notices are printed in the API log (`apps/api/src/lib/sms.ts`). A provider must be connected before launch, or nobody can sign in. |
+| Payment gateway | Not used: deposits are paid by card transfer. The Zarinpal adapter exists for later. |
+| Trust badges (e-Namad and others) | Space in the footer, empty until the codes arrive (`TRUST_BADGES` in `apps/web/src/site4site/units.tsx`). |
+| AI assistant | Off (`AI_ENABLED`). |
 
 ## Project structure
 
 npm workspaces monorepo:
 
 ```
-packages/schema     Shared resume and theme schemas (Zod), used by both API and web
-packages/templates  Resume and portfolio templates as pure React components
-apps/api            REST API — Express + Prisma (PostgreSQL)
-apps/web            Web app — React + Vite (editor with live preview)
+packages/schema     Shared schemas (Zod) for the site content and theme, used by both API and web
+packages/templates  Website and resume templates as pure React components
+apps/api            REST API: Express + Prisma (PostgreSQL); also renders published sites
+apps/web            Web app: React + Vite (site4site pages, editor, dashboard, admin panel)
 ```
 
-Printable resumes come in ten layouts (colored or tinted sidebar, banner, card, photo column, timeline, diagonal, night, line, classic) built from a shared kit of sections. Users pick only a **main color**; text on it, light tints and darker shades are derived automatically, so backgrounds stay white and text stays readable.
+Templates are pure components driven by a theme (colors, typography, spacing, section order) exposed as CSS variables. Layout adapts to the container width, so the editor preview can show a phone, and the same components render published sites on the server.
 
-Templates are pure components driven by a theme (colors, typography, spacing, section order) exposed as CSS variables. Layout adapts to the container width, so the editor preview can emulate mobile, and the same components can later render published sites on the server.
-
-The resume model has two validation levels built from one definition: a lenient **draft** schema accepted on autosave, and a strict schema required for export and publishing.
+Content has two validation levels built from one definition: a lenient **draft** schema accepted on autosave, and a strict schema required for publishing.
 
 ## Getting started
 
@@ -66,7 +93,13 @@ npm run dev:api       # http://localhost:4000
 npm run dev:web       # http://localhost:5173
 ```
 
-In development, login codes are printed in the API terminal and shown on the login page, so no SMS provider is needed.
+In development, login codes are printed in the API terminal and shown on the login page, so no SMS provider is needed. Make yourself an admin after signing in once:
+
+```bash
+npm run admin:grant -w @rb/api -- 09121234567
+```
+
+After pulling changes, run `npm run db:migrate -w @rb/api` again when the pull adds migrations.
 
 ## Scripts
 
@@ -192,6 +225,17 @@ In catalog mode customers do not publish themselves: they shape a template in th
 | PATCH | `/api/admin/site-orders/:id` | `{ status }` | Move the order on; the customer gets an SMS |
 | POST | `/api/admin/site-orders/:id/messages` | `{ text }` | Answer the customer |
 
+Order statuses: `NEW` «تأیید اولیه» (placed; call and deposit pending) → `CONFIRMED` «تأیید شده» (deposit received) → `BUILDING` → `DELIVERED`, or `CANCELED`. A new order's thread starts with a note that the team will call.
+
+### Notifications
+
+| Method | Path | Body | Description |
+|---|---|---|---|
+| GET | `/api/notifications` | — | `{ orders, tickets, replies, admin }`: the customer's unread orders and tickets, unseen answers to their comments, and for an admin the panel's counts |
+| POST | `/api/notifications/seen` | `{ kind: "replies" \| "comments" \| "users" \| "waitlist" }` | Mark a kind as seen (the last three for admins) |
+
+Orders and tickets clear when opened. The other kinds keep the time each reader last looked in the `Setting` table.
+
 ### Support tickets
 
 | Method | Path | Body | Description |
@@ -287,10 +331,6 @@ GitHub Actions runs on every push to `main` and on pull requests: install, Prism
 - Shared pieces for website templates live in `web/parts.tsx` (edit markers, icons, social links,
   certificates), so a project-wide rule is written once.
 
-## Contributing
+## Private project
 
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## License
-
-[MIT](LICENSE)
+This repository is the private code of site4site. It is not open for outside contributions.
