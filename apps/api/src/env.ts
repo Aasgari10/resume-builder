@@ -19,11 +19,14 @@ function sessionSecret(): string {
 
 type PaymentConfig =
   | { provider: "zarinpal"; merchantId: string; sandbox: boolean }
-  | { provider: "fake" };
+  | { provider: "fake" }
+  | { provider: "none" };
 
+// "none": no online payment (deposits are paid by card transfer); premium template sales answer 503.
 // "fake" is a local stand-in gateway for development; production must use a real provider.
 function paymentConfig(): PaymentConfig {
-  const provider = process.env.PAYMENT_PROVIDER?.trim() || (isProd ? "zarinpal" : "fake");
+  const provider = process.env.PAYMENT_PROVIDER?.trim() || (isProd ? "none" : "fake");
+  if (provider === "none") return { provider };
   if (provider === "fake") {
     if (isProd) throw new Error("PAYMENT_PROVIDER=fake is not allowed in production");
     return { provider };
