@@ -15,8 +15,11 @@ export const SITE_ORDER_STATUS: Record<SiteOrderStatus, { label: string; tone: "
   CANCELED: { label: "لغو شد", tone: "fail" },
 };
 
+/** A status's label and tone; an unknown value (an old name in a stored history) shows as itself. */
+const statusOf = (status: string) => SITE_ORDER_STATUS[status as SiteOrderStatus] ?? { label: status, tone: "wait" as const };
+
 export function StatusPill({ status }: { status: SiteOrderStatus }) {
-  const s = SITE_ORDER_STATUS[status];
+  const s = statusOf(status);
   return <span className={`status-pill so-${s.tone}`}>{s.label}</span>;
 }
 
@@ -67,7 +70,7 @@ export function OrderThread({
         {lines.map((l, i) =>
           l.from === "system" ? (
             <p key={i} className="so-sys">
-              وضعیت: {l.status ? SITE_ORDER_STATUS[l.status].label : "—"} · {formatDate(l.at)}
+              وضعیت: {l.status ? statusOf(l.status).label : "—"} · {formatDate(l.at)}
             </p>
           ) : (
             <div key={i} className={`so-msg ${l.from === me ? "mine" : ""}`}>
