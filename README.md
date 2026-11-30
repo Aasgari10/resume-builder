@@ -1,5 +1,7 @@
 # site4site
 
+**English** · [فارسی](README.fa.md)
+
 The website of **site4site**, a Persian web design studio. Customers browse ready-made website templates, try one in a live editor with their own texts and pictures, and order it. The team calls the customer, builds the site and keeps them posted through the customer's dashboard.
 
 The site is Persian and right-to-left, drawn as a night-time building: each lit window is a page (templates, pricing, about, blog, support, contact).
@@ -53,7 +55,7 @@ Business templates are complete sites: a shop with cart, checkout, coupons and o
 | | |
 |---|---|
 | SMS | **Not connected.** Login codes and notices are printed in the API log (`apps/api/src/lib/sms.ts`). A provider must be connected before launch, or nobody can sign in. |
-| Payment gateway | Not used: deposits are paid by card transfer. The Zarinpal adapter exists for later. |
+| Payment gateway | Not used: deposits are paid by card transfer (`PAYMENT_PROVIDER=none`). The Zarinpal adapter exists for later. |
 | Trust badges (e-Namad and others) | Space in the footer, empty until the codes arrive (`TRUST_BADGES` in `apps/web/src/site4site/units.tsx`). |
 | AI assistant | Off (`AI_ENABLED`). |
 
@@ -189,7 +191,7 @@ Premium templates are sold through a gateway adapter (`apps/api/src/payments`). 
 - Publishing a site with a premium template requires a purchase (`402 TEMPLATE_NOT_PURCHASED`).
 - `GET /api/templates` includes `owned` for the signed-in user.
 
-Configuration: `APP_URL`, `PAYMENT_PROVIDER` (`fake` | `zarinpal`), `ZARINPAL_MERCHANT_ID`, `ZARINPAL_SANDBOX`. The fake gateway is refused in production.
+Configuration: `APP_URL`, `PAYMENT_PROVIDER` (`none` | `fake` | `zarinpal`; `none` is the default in production), `ZARINPAL_MERCHANT_ID`, `ZARINPAL_SANDBOX`. The fake gateway is refused in production.
 
 ### Admin
 
