@@ -8,8 +8,8 @@ import { useAuth } from "../auth";
 import { formatDate } from "../format";
 
 export const SITE_ORDER_STATUS: Record<SiteOrderStatus, { label: string; tone: "ok" | "wait" | "fail" | "new" }> = {
-  NEW: { label: "ثبت شد", tone: "new" },
-  REVIEWING: { label: "در حال بررسی", tone: "wait" },
+  NEW: { label: "تأیید اولیه", tone: "wait" },
+  CONFIRMED: { label: "تأیید شده", tone: "new" },
   BUILDING: { label: "در حال ساخت", tone: "wait" },
   DELIVERED: { label: "تحویل شد", tone: "ok" },
   CANCELED: { label: "لغو شد", tone: "fail" },
@@ -109,14 +109,15 @@ export function OrderDialog({ title, save, onClose, onDone }: { title: string; s
   const [tier, setTier] = useState<SiteOrderTier | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [placed, setPlaced] = useState<SiteOrderSummary | null>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !busy) onClose();
+      if (e.key === "Escape" && !busy && !placed) onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, busy]);
+  }, [onClose, busy, placed]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -127,19 +128,42 @@ export function OrderDialog({ title, save, onClose, onDone }: { title: string; s
       const resumeId = await save();
       if (!resumeId) throw new ApiError(0, "SAVE", "طرح ذخیره نشد؛ دوباره تلاش کنید");
       const { order } = await api.siteOrders.create({ resumeId, name, phone, business: business || undefined, note: note || undefined, tier });
-      onDone(order);
+      setPlaced(order);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "سفارش ثبت نشد");
+    } finally {
       setBusy(false);
     }
   }
+
+  if (placed)
+    return (
+      <div className="so-modal" role="dialog" aria-modal="true" aria-label="سفارش ثبت شد">
+        <div className="so-box stack so-placed">
+          <span className="so-placed-ic" aria-hidden="true">
+            ✓
+          </span>
+          <h2>سفارش شما ثبت شد</h2>
+          <p>
+            کد پیگیری: <b className="ltr">{placed.code}</b>
+          </p>
+          <p className="muted">
+            سفارش در وضعیت «تأیید اولیه» است. <b>در اسرع وقت با شما تماس گرفته خواهد شد</b> تا جزئیات کار و قیمت نهایی را بگوییم و پرداخت{" "}
+            {DEPOSIT.toLocaleString("fa-IR")} میلیون تومان بیعانه را هماهنگ کنیم. بعد از دریافت بیعانه، سفارش «تأیید شده» می‌شود.
+          </p>
+          <button type="button" className="btn" onClick={() => onDone(placed)}>
+            دیدن سفارش
+          </button>
+        </div>
+      </div>
+    );
 
   return (
     <div className="so-modal" role="dialog" aria-modal="true" aria-label="ثبت سفارش" onClick={() => !busy && onClose()}>
       <form className="so-box stack" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div>
           <h2>ثبت سفارش سایت</h2>
-          <p className="muted small">همین طرحی که ساخته‌اید برای ما فرستاده می‌شود. بعد از بررسی با شما تماس می‌گیریم و پیام‌ها را در «سفارش‌های من» می‌بینید.</p>
+          <p className="muted small">همین طرحی که ساخته‌اید برای ما فرستاده می‌شود. در اسرع وقت با شما تماس می‌گیریم؛ پیام‌ها و وضعیت سفارش را در «سفارش‌های من» می‌بینید.</p>
         </div>
         <label className="field">
           <span>نام و نام خانوادگی</span>
@@ -167,7 +191,7 @@ export function OrderDialog({ title, save, onClose, onDone }: { title: string; s
             </label>
           ))}
           <small className="muted">
-            {DEPOSIT.toLocaleString("fa-IR")} میلیون بیعانه بعد از تماس ما و توافق روی قیمت؛ باقی هنگام تحویل.{" "}
+            {DEPOSIT.toLocaleString("fa-IR")} میلیون بیعانه بعد از تماس ما و توافق روی قیمت (کارت‌به‌کارت؛ شماره‌ی کارت را تلفنی می‌گوییم)؛ باقی هنگام تحویل.{" "}
             <a href="/pricing" target="_blank" rel="noopener">
               جزئیات بسته‌ها
             </a>

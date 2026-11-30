@@ -274,7 +274,7 @@ export type ShopOrder = {
 /* ───────────── Site build orders ───────────── */
 
 export type SiteOrderTier = "STAIRS" | "LIFT" | "BELL";
-export type SiteOrderStatus = "NEW" | "REVIEWING" | "BUILDING" | "DELIVERED" | "CANCELED";
+export type SiteOrderStatus = "NEW" | "CONFIRMED" | "BUILDING" | "DELIVERED" | "CANCELED";
 export type SiteOrderLine = { from: "customer" | "admin" | "system"; text: string; at: string; status?: SiteOrderStatus };
 export type SiteOrderSummary = {
   id: string;
