@@ -478,6 +478,9 @@ model SiteOrder {
   business      String?
   note          String?
   tier          SiteOrderTier? // the package chosen (orders before packages have none)
+  rush          Boolean         @default(false) // fast delivery, an extra on any package
+  previewUrl    String? // where the finished site can be seen before it is published (status PREVIEW)
+  decision      SiteOrderDecision? // the customer's answer to the preview
   design        Json // { data, theme } at order time
   status        SiteOrderStatus @default(NEW)
   messages      Json            @default("[]") // [{ from: "customer" | "admin", text, at }]
@@ -493,7 +496,8 @@ model SiteOrder {
   @@index([status, createdAt])
 }
 
-// The packages of the pricing page: how soon the order is taken up (4 days, 2 days, the same day).
+// The packages of the pricing page, by how much is built: STAIRS = پایه, LIFT = حرفه‌ای, BELL = ویژه.
+// (The keys are from an earlier version, when packages differed only in how soon work started.)
 enum SiteOrderTier {
   STAIRS
   LIFT
@@ -504,8 +508,16 @@ enum SiteOrderStatus {
   NEW // first confirmation: placed; the team calls and the deposit is awaited
   CONFIRMED // the deposit was received (paid by card transfer after the call)
   BUILDING
+  PREVIEW // the finished site is on a preview address; the customer approves it, or the deposit is refunded
   DELIVERED
   CANCELED
+  REFUNDED // the customer did not like the preview and the deposit was paid back
+}
+
+// The customer's answer to the preview: approve (pay the rest, then it is published) or ask for the deposit back.
+enum SiteOrderDecision {
+  APPROVED
+  REJECTED
 }
 
 // ───────────── Support tickets ─────────────

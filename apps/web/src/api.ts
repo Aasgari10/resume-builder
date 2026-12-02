@@ -274,7 +274,7 @@ export type ShopOrder = {
 /* ───────────── Site build orders ───────────── */
 
 export type SiteOrderTier = "STAIRS" | "LIFT" | "BELL";
-export type SiteOrderStatus = "NEW" | "CONFIRMED" | "BUILDING" | "DELIVERED" | "CANCELED";
+export type SiteOrderStatus = "NEW" | "CONFIRMED" | "BUILDING" | "PREVIEW" | "DELIVERED" | "CANCELED" | "REFUNDED";
 export type SiteOrderLine = { from: "customer" | "admin" | "system"; text: string; at: string; status?: SiteOrderStatus };
 export type SiteOrderSummary = {
   id: string;
@@ -287,6 +287,9 @@ export type SiteOrderSummary = {
   business: string | null;
   note: string | null;
   tier: SiteOrderTier | null;
+  rush: boolean;
+  previewUrl: string | null;
+  decision: "APPROVED" | "REJECTED" | null;
   status: SiteOrderStatus;
   unreadByUser: boolean;
   unreadByAdmin: boolean;
@@ -336,7 +339,7 @@ export type BlogCard = { id: string; slug: string; title: string; summary: strin
 export type BlogPost = BlogCard & { body: string };
 export type AdminBlogPost = { id: string; slug: string; title: string; summary: string; body: string; coverUrl: string | null; published: boolean; publishedAt: string | null; createdAt: string; updatedAt: string };
 export type BlogInput = { title: string; slug?: string; summary: string; body: string; coverUrl?: string | null; published: boolean };
-export type SiteOrderInput = { resumeId: string; name: string; phone: string; business?: string; note?: string; tier: SiteOrderTier };
+export type SiteOrderInput = { resumeId: string; name: string; phone: string; business?: string; note?: string; tier: SiteOrderTier; rush?: boolean };
 
 /** What is new for the signed-in user (and, for an admin, in the panel). */
 export type Notes = {
@@ -428,6 +431,8 @@ export const api = {
     siteOrder: (id: string) => request<{ order: AdminSiteOrder }>("GET", `/admin/site-orders/${encodeURIComponent(id)}`),
     setSiteOrderStatus: (id: string, status: SiteOrderStatus) =>
       request<{ order: AdminSiteOrder }>("PATCH", `/admin/site-orders/${encodeURIComponent(id)}`, { status }),
+    setSiteOrderPreview: (id: string, previewUrl: string, status?: SiteOrderStatus) =>
+      request<{ order: AdminSiteOrder }>("PATCH", `/admin/site-orders/${encodeURIComponent(id)}`, { previewUrl, status }),
     sendSiteOrder: (id: string, text: string) =>
       request<{ order: AdminSiteOrder }>("POST", `/admin/site-orders/${encodeURIComponent(id)}/messages`, { text }),
     tickets: (page: number, status?: string, q?: string) =>
@@ -458,6 +463,8 @@ export const api = {
     list: () => request<{ orders: SiteOrderSummary[]; unread: number }>("GET", "/site-orders"),
     get: (id: string) => request<{ order: SiteOrder }>("GET", `/site-orders/${encodeURIComponent(id)}`),
     send: (id: string, text: string) => request<{ order: SiteOrder }>("POST", `/site-orders/${encodeURIComponent(id)}/messages`, { text }),
+    decide: (id: string, approve: boolean, reason?: string) =>
+      request<{ order: SiteOrder }>("POST", `/site-orders/${encodeURIComponent(id)}/decision`, { approve, reason }),
   },
 
   blog: {

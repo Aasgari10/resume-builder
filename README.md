@@ -21,9 +21,10 @@ The site is Persian and right-to-left, drawn as a night-time building: each lit 
 
 1. **Browse.** `/templates` shows every template with pictures, a live preview and comments (likes, and answers from the team).
 2. **Try.** Opening a template starts the editor at once, without an account. Texts and pictures are edited directly on the page, and any page, section or field can be switched off. The draft stays in the browser until the visitor saves it.
-3. **Order.** Saving or ordering asks for a phone number (one-time code) and a first and last name. The order form offers three packages, which differ only in how soon work starts: «نوبت عادی», «نوبت سریع» and «بدون نوبت».
-4. **Call and deposit.** The order is «تأیید اولیه» and the customer is told the team will call. There is no payment gateway yet: the card number for the deposit is given by phone, and the admin marks the order «تأیید شده» once the deposit arrives.
-5. **Build and deliver.** The admin moves the order on («در حال ساخت», «تحویل شد») and writes in its thread. The customer follows it in the dashboard.
+3. **Order.** Saving or ordering asks for a phone number (one-time code) and a first and last name. The order form offers three packages by how much is built («پایه», «حرفه‌ای», «ویژه»), and fast delivery as an extra.
+4. **Call and deposit.** The order is «تأیید اولیه» and the customer is told the team will call. The deposit is 30% of the agreed price. There is no payment gateway yet: the card number is given by phone, and the admin marks the order «تأیید شده» once the deposit arrives.
+5. **Build and preview.** The admin moves the order on («در حال ساخت») and writes in its thread. When the site is done, it goes on a preview address and the order becomes «آماده‌ی بررسی».
+6. **Approve or refund.** In the dashboard the customer approves (pays the rest; the site is published, «تحویل شد») or does not like it, and the deposit is paid back («بیعانه برگشت داده شد»). The rules are on `/terms`.
 
 Customers do not publish sites themselves: the studio builds and publishes them.
 
@@ -31,7 +32,7 @@ Customers do not publish sites themselves: the studio builds and publishes them.
 
 **For visitors and customers**
 - Home: the building, with an intercom to every page.
-- Templates (29 website templates, 18 of them for businesses: shop, cafe, restaurant, salon, clinic, gym, studio, escape room, bookshop, guest house and more), pricing with the three packages, about, contact (phone, WhatsApp, social links).
+- Templates (29 website templates, 18 of them for businesses: shop, cafe, restaurant, salon, clinic, gym, studio, escape room, bookshop, guest house and more), pricing with the three packages and fast delivery, terms and refunds (`/terms`), about, contact (phone, WhatsApp, social links).
 - Blog with search, reading time, table of contents, related posts and comments.
 - Support tickets (at most 3 open per customer).
 - Dashboard (`/account`): orders with their status steps and thread, tickets, profile.
@@ -216,18 +217,19 @@ npm run admin:grant -w @rb/api -- 09121234567 --revoke
 
 ### Site orders
 
-In catalog mode customers do not publish themselves: they shape a template in the editor and order it, choosing a package (`tier`: `STAIRS`, `LIFT` or `BELL`, how soon the order is taken up). Each order keeps a copy of the design and a message thread.
+In catalog mode customers do not publish themselves: they shape a template in the editor and order it, choosing a package (`tier`: `STAIRS` پایه, `LIFT` حرفه‌ای or `BELL` ویژه, by how much is built) and optionally fast delivery (`rush`). Each order keeps a copy of the design and a message thread.
 
 | Method | Path | Body | Description |
 |---|---|---|---|
-| POST | `/api/site-orders` | `{ resumeId, name, phone, business?, note?, tier }` | Order the saved design; returns the tracking code |
+| POST | `/api/site-orders` | `{ resumeId, name, phone, business?, note?, tier, rush? }` | Order the saved design; returns the tracking code |
 | GET | `/api/site-orders` · `/api/site-orders/:id` | — | The customer's orders; opening one marks the news as read |
 | POST | `/api/site-orders/:id/messages` | `{ text }` | Write in the order's thread |
+| POST | `/api/site-orders/:id/decision` | `{ approve, reason? }` | The customer's answer to the preview, once: approve (pay the rest, then publish) or ask for the deposit back |
 | GET | `/api/admin/site-orders?status=&q=&page=` | — | Every order, unread first |
-| PATCH | `/api/admin/site-orders/:id` | `{ status }` | Move the order on; the customer gets an SMS |
+| PATCH | `/api/admin/site-orders/:id` | `{ status?, previewUrl? }` | Move the order on (the customer gets an SMS); `PREVIEW` needs a preview address |
 | POST | `/api/admin/site-orders/:id/messages` | `{ text }` | Answer the customer |
 
-Order statuses: `NEW` «تأیید اولیه» (placed; call and deposit pending) → `CONFIRMED` «تأیید شده» (deposit received) → `BUILDING` → `DELIVERED`, or `CANCELED`. A new order's thread starts with a note that the team will call.
+Order statuses: `NEW` «تأیید اولیه» (placed; call and deposit pending) → `CONFIRMED` «تأیید شده» (deposit received) → `BUILDING` → `PREVIEW` «آماده‌ی بررسی» (the finished site on a preview address) → `DELIVERED`; or `CANCELED`, or `REFUNDED` when the customer did not like the preview and the deposit was paid back. A new order's thread starts with a note that the team will call.
 
 ### Notifications
 

@@ -1617,6 +1617,8 @@ body:has(.site-editor) { background: #14111f; }
 .so-tiers input { grid-row: span 2; align-self: center; }
 .so-tiers b small { color: var(--muted); font-weight: 400; }
 .so-tiers span { color: var(--muted); font-size: .82rem; }
+.so-tiers .so-rush { border-style: dashed; }
+.so-tiers .so-rush.on { border-style: solid; }
 
 /* ───────── The admin panel inside the night building: the app's colours turned to night ───────── */
 .adm {
@@ -1664,3 +1666,6 @@ body:has(.site-editor) { background: #14111f; }
 .adm .tk-toggle i { background: #4a4366; }
 .adm .tk-toggle.on i { background: #2f9e5b; }
 .adm a:not(.btn):not(.s4-btn) { color: var(--primary); }
+.so-decision { font-weight: 700; }
+.so-decision.ok { color: #9be38f; }
+.so-decision.no { color: #ff9ec4; }

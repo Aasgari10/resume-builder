@@ -8,6 +8,7 @@ import { About } from "./site4site/About";
 import { Account } from "./site4site/Account";
 import { BlogList, BlogPostPage } from "./site4site/Blog";
 import { Contact } from "./site4site/Contact";
+import { Terms } from "./site4site/Terms";
 import { Home } from "./site4site/Home";
 import { Pricing } from "./site4site/Pricing";
 import { Support } from "./site4site/Support";
@@ -66,7 +67,7 @@ export function App() {
   if (import.meta.env.DEV && pathname === "/__snap") return <SnapPage />;
 
   // The site4site building: the home page and its units have their own frame.
-  if (/^\/(templates|about|pricing|support|contact|blog(\/[^/]+)?|login|admin|account(\/(orders|tickets|profile))?)?\/?$/.test(pathname)) {
+  if (/^\/(templates|about|pricing|support|contact|terms|blog(\/[^/]+)?|login|admin|account(\/(orders|tickets|profile))?)?\/?$/.test(pathname)) {
     return (
       <Routes>
         <Route path="/login" element={<Login />} />
@@ -88,6 +89,7 @@ export function App() {
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/support" element={<Support />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/terms" element={<Terms />} />
         <Route path="/blog" element={<BlogList />} />
         <Route path="/blog/:slug" element={<BlogPostPage />} />
       </Routes>

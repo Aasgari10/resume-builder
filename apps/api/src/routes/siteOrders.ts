@@ -19,11 +19,11 @@ import { currentUserId, requireAuth } from "../middleware/auth";
 /** A line of an order's thread. "system" lines record status changes. */
 export type ThreadLine = { from: "customer" | "admin" | "system"; text: string; at: string; status?: SiteOrderStatus };
 
-const STATUSES = ["NEW", "CONFIRMED", "BUILDING", "DELIVERED", "CANCELED"] as const;
+const STATUSES = ["NEW", "CONFIRMED", "BUILDING", "PREVIEW", "DELIVERED", "CANCELED", "REFUNDED"] as const;
 /** Status names in the customer's SMS (the same words as the site shows). */
-const STATUS_LABEL: Record<SiteOrderStatus, string> = { NEW: "تأیید اولیه", CONFIRMED: "تأیید شده", BUILDING: "در حال ساخت", DELIVERED: "تحویل شد", CANCELED: "لغو شد" };
+const STATUS_LABEL: Record<SiteOrderStatus, string> = { NEW: "تأیید اولیه", CONFIRMED: "تأیید شده", BUILDING: "در حال ساخت", PREVIEW: "آماده‌ی بررسی", DELIVERED: "تحویل شد", CANCELED: "لغو شد", REFUNDED: "بیعانه برگشت داده شد" };
 /** Orders that are still being worked on; a customer may have only a few of these at once. */
-const OPEN: SiteOrderStatus[] = ["NEW", "CONFIRMED", "BUILDING"];
+const OPEN: SiteOrderStatus[] = ["NEW", "CONFIRMED", "BUILDING", "PREVIEW"];
 const MAX_OPEN_PER_USER = 5;
 /** What the customer reads right after ordering: we call them, then the deposit confirms the order. */
 export const AFTER_ORDER = "سفارش شما ثبت شد و در وضعیت «تأیید اولیه» است. در اسرع وقت با شما تماس می‌گیریم تا جزئیات کار و قیمت نهایی را بگوییم و پرداخت بیعانه را هماهنگ کنیم. بعد از دریافت بیعانه، سفارش «تأیید شده» می‌شود.";
@@ -65,6 +65,7 @@ const createBody = z.object({
   business: z.string().trim().max(120).optional(),
   note: z.string().trim().max(2000).optional(),
   tier: z.enum(["STAIRS", "LIFT", "BELL"], { errorMap: () => ({ message: "یک بسته را انتخاب کنید" }) }),
+  rush: z.boolean().optional(),
 });
 
 /** POST /api/site-orders — orders the site shaped in the editor; returns the order with its tracking code. */
@@ -94,6 +95,7 @@ siteOrdersRouter.post(
       business: body.business || null,
       note: body.note || null,
       tier: body.tier,
+      rush: body.rush ?? false,
       design: { data: resume.data, theme: resume.portfolioTheme } as Prisma.InputJsonValue,
     };
     for (let i = 0; ; i++) {
@@ -156,6 +158,32 @@ siteOrdersRouter.post(
       omit: { design: true },
     });
     res.json({ order: { ...updated, messages: thread(updated.messages) } });
+  }),
+);
+
+const decisionBody = z.object({ approve: z.boolean(), reason: z.string().trim().max(1000).optional() });
+
+/**
+ * POST /api/site-orders/:id/decision { approve, reason? } — the customer's answer to the preview, once.
+ * Approving: the team takes the rest of the price and publishes. Not approving: the deposit is paid back.
+ */
+siteOrdersRouter.post(
+  "/:id/decision",
+  asyncHandler(async (req, res) => {
+    const { approve, reason } = parseBody(decisionBody, req.body);
+    const order = await ownOrder(currentUserId(req), String(req.params.id));
+    if (order.status !== "PREVIEW") throw new HttpError(409, "NOT_IN_PREVIEW", "این سفارش هنوز برای بررسی آماده نیست");
+    if (order.decision) throw new HttpError(409, "ALREADY_DECIDED", "نظرتان را قبلاً ثبت کرده‌اید");
+    const text = approve
+      ? "سایت را تأیید کردم. برای پرداخت باقی مبلغ و انتشار سایت هماهنگ کنید."
+      : `سایت را نپسندیدم و بازگشت بیعانه را می‌خواهم.${reason ? `\nدلیل: ${reason}` : ""}`;
+    const updated = await prisma.siteOrder.updateMany({
+      where: { id: order.id, decision: null },
+      data: { decision: approve ? "APPROVED" : "REJECTED", unreadByAdmin: true, messages: append(order.messages, { from: "customer", text, at: new Date().toISOString() }) },
+    });
+    if (updated.count === 0) throw new HttpError(409, "ALREADY_DECIDED", "نظرتان را قبلاً ثبت کرده‌اید");
+    const fresh = await ownOrder(currentUserId(req), order.id);
+    res.json({ order: { ...fresh, messages: thread(fresh.messages) } });
   }),
 );
 
@@ -223,21 +251,40 @@ adminSiteOrdersRouter.get(
   }),
 );
 
-const patchBody = z.object({ status: z.enum(STATUSES) });
+const patchBody = z.object({
+  status: z.enum(STATUSES).optional(),
+  previewUrl: z.union([z.string().trim().url("آدرس پیش‌نمایش درست نیست").max(300), z.literal("")]).optional(),
+});
 
 /** PATCH /api/admin/site-orders/:id { status } — moves the order on; the customer sees it in their thread. */
 adminSiteOrdersRouter.patch(
   "/:id",
   asyncHandler(async (req, res) => {
-    const { status } = parseBody(patchBody, req.body);
+    const body = parseBody(patchBody, req.body);
     const order = await anyOrder(String(req.params.id));
-    if (order.status === status) return void res.json({ order: forAdmin(order) });
+    const previewUrl = body.previewUrl === undefined ? order.previewUrl : body.previewUrl || null;
+    const status = body.status ?? order.status;
+    if (status === "PREVIEW" && !previewUrl) throw new HttpError(400, "NO_PREVIEW_URL", "اول آدرس پیش‌نمایش را بنویسید");
+    const moved = status !== order.status;
+    if (!moved && previewUrl === order.previewUrl) return void res.json({ order: forAdmin(order) });
     const updated = await prisma.siteOrder.update({
       where: { id: order.id },
-      data: { status, unreadByUser: true, messages: append(order.messages, { from: "system", text: "", status, at: new Date().toISOString() }) },
+      data: {
+        status,
+        previewUrl,
+        // A new preview asks the customer again.
+        ...(moved && status === "PREVIEW" ? { decision: null } : {}),
+        ...(moved ? { unreadByUser: true, messages: append(order.messages, { from: "system", text: "", status, at: new Date().toISOString() }) } : {}),
+      },
       include: { user: { select: { phone: true, name: true } } },
     });
-    void sendNoticeSms(order.phone, `site4site: وضعیت سفارش ${order.code} شد «${STATUS_LABEL[status]}». جزئیات در «سفارش‌های من».`);
+    if (moved)
+      void sendNoticeSms(
+        order.phone,
+        status === "PREVIEW"
+          ? `site4site: سایت شما (سفارش ${order.code}) آماده‌ی بررسی است. در «سفارش‌های من» ببینید و نظرتان را ثبت کنید.`
+          : `site4site: وضعیت سفارش ${order.code} شد «${STATUS_LABEL[status]}». جزئیات در «سفارش‌های من».`,
+      );
     res.json({ order: forAdmin(updated) });
   }),
 );

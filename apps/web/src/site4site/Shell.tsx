@@ -159,7 +159,7 @@ export function Footer() {
       links: [
         ...UNITS.slice(4).map((u) => ({ to: u.path, label: u.label })),
         { to: "/account", label: "داشبورد" },
-        { to: "/account/orders", label: "سفارش‌های من" },
+        { to: "/terms", label: "قوانین و بازگشت وجه" },
       ],
     },
   ];
