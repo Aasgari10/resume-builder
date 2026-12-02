@@ -4,7 +4,7 @@
 // Templates are drawn live from their sample content, so what is shown is exactly what is ordered.
 
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import { SITE_TEMPLATES, sampleResume, type TemplateDefinition } from "@rb/templates";
 import { Scaled } from "../components/Scaled";
@@ -186,7 +186,13 @@ export function Templates() {
   const wide = useWide();
   const all = useMemo(() => SITE_TEMPLATES.map(metaOf), []);
   const featured = useMemo(() => FEATURED.map((id) => all.find((m) => m.t.id === id)).filter(Boolean) as Meta[], [all]);
-  const [cat, setCat] = useState<Category | "all">("all");
+  // The footer links to one kind of site: /templates?cat=shop
+  const [params] = useSearchParams();
+  const [cat, setCat] = useState<Category | "all">(() => CATEGORIES.find((c) => c.key === params.get("cat"))?.key ?? "all");
+  useEffect(() => {
+    const c = CATEGORIES.find((x) => x.key === params.get("cat"))?.key;
+    if (c) setCat(c);
+  }, [params]);
   const [q, setQ] = useState("");
   const [phones, setPhones] = useState<Record<string, boolean>>({});
   const [preview, setPreview] = useState<{ m: Meta; view: View } | null>(null);

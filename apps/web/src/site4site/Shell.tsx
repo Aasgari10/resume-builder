@@ -144,11 +144,11 @@ export function PageHead({ plate, title, sub, sides = true }: { plate: string; t
 }
 
 export function Footer() {
-  const reach: { icon: IconName; label: string; value: string; href: string; out?: boolean }[] = [
-    { icon: "contact", label: "تلفن", value: CONTACT.phone, href: CONTACT_LINKS.phone },
-    { icon: "whatsapp", label: "واتس‌اپ", value: CONTACT.phone, href: CONTACT_LINKS.whatsapp, out: true },
-    { icon: "telegram", label: "تلگرام", value: `@${CONTACT.telegram}`, href: CONTACT_LINKS.telegram, out: true },
-    { icon: "instagram", label: "اینستاگرام", value: CONTACT.instagram, href: CONTACT_LINKS.instagram, out: true },
+  const reach: { icon: IconName; label: string; href: string; out?: boolean }[] = [
+    { icon: "contact", label: `تلفن ${CONTACT.phone}`, href: CONTACT_LINKS.phone },
+    { icon: "whatsapp", label: "واتس‌اپ", href: CONTACT_LINKS.whatsapp, out: true },
+    { icon: "telegram", label: "تلگرام", href: CONTACT_LINKS.telegram, out: true },
+    { icon: "instagram", label: "اینستاگرام", href: CONTACT_LINKS.instagram, out: true },
   ];
   const ext = (out?: boolean) => (out ? { target: "_blank", rel: "noopener noreferrer" } : {});
   // Four columns of four rows each, so they end on the same line.
@@ -160,6 +160,16 @@ export function Footer() {
         ...UNITS.slice(4).map((u) => ({ to: u.path, label: u.label })),
         { to: "/account", label: "داشبورد" },
         { to: "/terms", label: "قوانین و بازگشت وجه" },
+      ],
+    },
+    // The ways to reach us are the icons under the logo; this column leads to the kinds of sites instead.
+    {
+      title: "سایت برای",
+      links: [
+        { to: "/templates?cat=shop", label: "فروشگاه آنلاین" },
+        { to: "/templates?cat=booking", label: "رزرو و نوبت‌دهی" },
+        { to: "/templates?cat=personal", label: "رزومه و نمونه‌کار" },
+        { to: "/templates", label: "همه‌ی قالب‌ها" },
       ],
     },
   ];
@@ -184,7 +194,7 @@ export function Footer() {
               <p>سایت آماده با پنل مدیریت، برای کسب‌وکارهای کوچک و بزرگ.</p>
               <div className="s4-soc">
                 {reach.map((r) => (
-                  <a key={r.icon} href={r.href} aria-label={r.label} {...ext(r.out)}>
+                  <a key={r.icon} href={r.href} aria-label={r.label} title={r.label} {...ext(r.out)}>
                     <Icon name={r.icon} />
                   </a>
                 ))}
@@ -200,15 +210,6 @@ export function Footer() {
                 ))}
               </div>
             ))}
-            <div className="s4-foot-col">
-              <b>تماس</b>
-              {reach.map((r) => (
-                <a key={r.icon} href={r.href} className="s4-foot-reach" {...ext(r.out)}>
-                  <Icon name={r.icon} />
-                  <span className="ltr">{r.value}</span>
-                </a>
-              ))}
-            </div>
           </div>
 
           <div className="s4-copy">
