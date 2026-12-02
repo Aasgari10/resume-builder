@@ -153,7 +153,7 @@ function Replies() {
 }
 
 /** The road of an order, without "canceled". */
-const STEPS: SiteOrderStatus[] = ["NEW", "CONFIRMED", "BUILDING", "DELIVERED"];
+const STEPS: SiteOrderStatus[] = ["NEW", "CONFIRMED", "BUILDING", "PREVIEW", "DELIVERED"];
 
 /** Counters, the order in progress with its steps, the latest news from orders and tickets, and shortcuts. */
 function Summary({ admin }: { admin: boolean }) {
@@ -165,7 +165,7 @@ function Summary({ admin }: { admin: boolean }) {
   }, []);
   if (!orders || !tickets) return <p className="sp-hint center">…</p>;
 
-  const live = orders.filter((o) => o.status !== "DELIVERED" && o.status !== "CANCELED").sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const live = orders.filter((o) => o.status !== "DELIVERED" && o.status !== "CANCELED" && o.status !== "REFUNDED").sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const openTickets = tickets.filter((t) => t.status !== "CLOSED").length;
   const news = orders.filter((o) => o.unreadByUser).length + tickets.filter((t) => t.unreadByUser).length;
   const feed = [
@@ -358,11 +358,12 @@ function Orders() {
                   <small>
                     کد پیگیری <span className="ltr">{open.code}</span> · {formatDate(open.createdAt)}
                   </small>
-                  {open.tier && <small className="ac-tier">بسته: {packageLabel(open.tier)}</small>}
+                  {open.tier && <small className="ac-tier">بسته: {packageLabel(open.tier, open.rush)}</small>}
                 </div>
                 <StatusPill status={open.status} />
               </div>
               {open.note && <p className="ac-note">{open.note}</p>}
+              {open.status === "PREVIEW" && <PreviewDecision order={open} onChange={setOpen} />}
               <OrderThread lines={open.messages} me="customer" onSend={async (text) => setOpen((await api.siteOrders.send(open.id, text)).order)} />
               {open.resumeId && (
                 <Link to={`/resumes/${open.resumeId}`} className="s4-btn ghost sp-close">
@@ -373,6 +374,69 @@ function Orders() {
           )}
         </section>
       </div>
+    </div>
+  );
+}
+
+/** The finished site before it is published: a link to see it, and the customer's answer (once). */
+function PreviewDecision({ order, onChange }: { order: SiteOrder; onChange: (o: SiteOrder) => void }) {
+  const [asking, setAsking] = useState(false);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function decide(approve: boolean) {
+    setBusy(true);
+    setError(null);
+    try {
+      onChange((await api.siteOrders.decide(order.id, approve, approve ? undefined : reason.trim() || undefined)).order);
+      setAsking(false);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "ثبت نشد");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="ac-preview">
+      <b>سایت شما آماده است</b>
+      <p>سایت کامل را قبل از انتشار ببینید. اگر تأیید کنید، باقی مبلغ را می‌پردازید و سایت منتشر می‌شود؛ اگر نپسندید، بیعانه را برمی‌گردانیم.</p>
+      {order.previewUrl && (
+        <a href={order.previewUrl} target="_blank" rel="noopener noreferrer" className="s4-btn main">
+          دیدن سایت آماده
+        </a>
+      )}
+      {order.decision === "APPROVED" ? (
+        <p className="ac-decided ok">تأیید کردید. برای پرداخت باقی مبلغ و انتشار سایت با شما هماهنگ می‌کنیم.</p>
+      ) : order.decision === "REJECTED" ? (
+        <p className="ac-decided no">درخواست بازگشت بیعانه ثبت شد. به‌زودی واریز می‌کنیم و خبر می‌دهیم.</p>
+      ) : asking ? (
+        <div className="ac-reject">
+          <label>
+            <span>چه چیزی را نپسندیدید؟ (اختیاری)</span>
+            <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} maxLength={1000} />
+          </label>
+          <div className="ac-decide">
+            <button type="button" className="s4-btn ghost" disabled={busy} onClick={() => setAsking(false)}>
+              منصرف شدم
+            </button>
+            <button type="button" className="s4-btn warn" disabled={busy} onClick={() => void decide(false)}>
+              بیعانه را برگردانید
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="ac-decide">
+          <button type="button" className="s4-btn main" disabled={busy} onClick={() => void decide(true)}>
+            تأیید می‌کنم
+          </button>
+          <button type="button" className="s4-btn ghost" disabled={busy} onClick={() => setAsking(true)}>
+            نپسندیدم
+          </button>
+        </div>
+      )}
+      {error && <p className="sp-error">{error}</p>}
     </div>
   );
 }

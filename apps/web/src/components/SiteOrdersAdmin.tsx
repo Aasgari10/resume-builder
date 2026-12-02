@@ -141,6 +141,8 @@ function templateName(id: string): string {
 function OrderDetail({ order, onChange, onClose }: { order: AdminSiteOrder; onChange: (o: AdminSiteOrder) => void; onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [preview, setPreview] = useState(order.previewUrl ?? "");
+  useEffect(() => setPreview(order.previewUrl ?? ""), [order.id, order.previewUrl]);
   let template: ReturnType<typeof getTemplate> | null = null;
   try {
     template = getTemplate(order.templateId);
@@ -152,7 +154,8 @@ function OrderDetail({ order, onChange, onClose }: { order: AdminSiteOrder; onCh
     setBusy(true);
     setError(null);
     try {
-      onChange((await api.admin.setSiteOrderStatus(order.id, status)).order);
+      // Moving to «آماده‌ی بررسی» sends the preview address typed below along with it.
+      onChange((status === "PREVIEW" ? await api.admin.setSiteOrderPreview(order.id, preview.trim(), status) : await api.admin.setSiteOrderStatus(order.id, status)).order);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "تغییر نکرد");
     } finally {
@@ -186,7 +189,15 @@ function OrderDetail({ order, onChange, onClose }: { order: AdminSiteOrder; onCh
               <a href={`tel:${order.phone}`}>{order.phone}</a>
             </dd>
             <dt>بسته</dt>
-            <dd>{packageLabel(order.tier)}</dd>
+            <dd>{packageLabel(order.tier, order.rush)}</dd>
+            {order.decision && (
+              <>
+                <dt>نظر مشتری درباره‌ی پیش‌نمایش</dt>
+                <dd className={`so-decision ${order.decision === "APPROVED" ? "ok" : "no"}`}>
+                  {order.decision === "APPROVED" ? "تأیید کرد: باقی مبلغ را بگیرید و منتشر کنید" : "نپسندید: بیعانه را برگردانید و وضعیت را «بیعانه برگشت داده شد» کنید"}
+                </dd>
+              </>
+            )}
             <dt>شماره‌ی حساب</dt>
             <dd className="ltr">{order.user.phone}</dd>
             {order.note && (
@@ -205,6 +216,33 @@ function OrderDetail({ order, onChange, onClose }: { order: AdminSiteOrder; onCh
                 </option>
               ))}
             </select>
+          </label>
+          <label className="field">
+            <span>آدرس پیش‌نمایش سایت آماده</span>
+            <span className="row gap">
+              <input value={preview} onChange={(e) => setPreview(e.target.value)} dir="ltr" placeholder="https://…" maxLength={300} />
+              {preview.trim() !== (order.previewUrl ?? "") && order.status === "PREVIEW" && (
+                <button
+                  type="button"
+                  className="btn small"
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    setError(null);
+                    try {
+                      onChange((await api.admin.setSiteOrderPreview(order.id, preview.trim())).order);
+                    } catch (e) {
+                      setError(e instanceof ApiError ? e.message : "ذخیره نشد");
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  ذخیره
+                </button>
+              )}
+            </span>
+            <small className="muted">بنویسید، بعد وضعیت را «آماده‌ی بررسی» کنید تا مشتری ببیند و نظر بدهد.</small>
           </label>
           {error && <p className="error small">{error}</p>}
           <OrderThread lines={order.messages} me="admin" onSend={async (text) => onChange((await api.admin.sendSiteOrder(order.id, text)).order)} />
