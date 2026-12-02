@@ -6,6 +6,8 @@
 // tab only.
 
 import { StayRooms, StaySchedule } from "./StayPanel";
+import { SeoPanel } from "./SeoPanel";
+import type { TemplateDefinition } from "@rb/templates";
 import { GoldRateTab } from "./GoldPanel";
 import { CategoryRoles, GymSchedule } from "./GymPanel";
 import { CakeSchedule } from "./CakePanel";
@@ -29,13 +31,15 @@ import { Products, stockOf } from "./ShopProducts";
 import { resetSample, sampleShopApi, sampleShopFor } from "./sampleData";
 import { ShopApiContext } from "./shopApi";
 
-type Tab = "gold" | "schedule" | "events" | "studio" | "calendar" | "clients" | "studio-reports" | "inbox" | "qr" | "dashboard" | "quotes" | "pages" | "blog" | "extras" | "products" | "categories" | "banners" | "coupons" | "orders" | "reports" | "reviews" | "tickets" | "customers" | "trash" | "settings";
+type Tab = "gold" | "schedule" | "events" | "studio" | "calendar" | "clients" | "studio-reports" | "inbox" | "qr" | "dashboard" | "quotes" | "pages" | "blog" | "extras" | "products" | "categories" | "banners" | "coupons" | "orders" | "reports" | "reviews" | "tickets" | "customers" | "trash" | "seo" | "settings";
 
 type Props = {
   data: ResumeData;
   /** The template's sample content, offered as a starting point for an empty shop. */
   sample?: ResumeData;
   onData: (data: ResumeData) => void;
+  /** The site's template: the SEO tab lists its pages and names its kind of business. */
+  template?: TemplateDefinition;
   /** Saved resume id; orders can only be listed for a saved (and published) site. */
   resumeId?: string;
   /** Opens the products tab on this product (a click on a product in the site preview). */
@@ -76,24 +80,24 @@ type Props = {
 };
 
 /** Tabs of a menu site, in this order. */
-const MENU_TABS: Tab[] = ["products", "categories", "inbox", "customers", "qr", "banners", "extras", "quotes", "pages", "trash"];
+const MENU_TABS: Tab[] = ["products", "categories", "inbox", "customers", "qr", "banners", "extras", "quotes", "pages", "seo", "trash"];
 
 /** Tabs only templates with a booking form have. */
 const STUDIO_ONLY: Tab[] = ["studio", "calendar", "clients", "studio-reports", "schedule", "events"];
 /** Tab order of a shop: the inbox and the booking tabs (when it has them) come right after the orders. */
-const SHOP_ORDER: Tab[] = ["dashboard", "gold", "products", "categories", "orders", "inbox", ...STUDIO_ONLY, "customers", "reviews", "tickets", "coupons", "banners", "quotes", "extras", "pages", "blog", "reports", "trash", "settings", "qr"];
+const SHOP_ORDER: Tab[] = ["dashboard", "gold", "products", "categories", "orders", "inbox", ...STUDIO_ONLY, "customers", "reviews", "tickets", "coupons", "banners", "quotes", "extras", "pages", "blog", "reports", "seo", "trash", "settings", "qr"];
 const bookingRank = (t: Tab) => SHOP_ORDER.indexOf(t);
 /** Tabs of a photo studio, in this order. */
-const CLINIC_TABS_ALL: Tab[] = ["studio", "inbox", "calendar", "schedule", "products", "clients", "customers", "studio-reports", "events", "categories", "extras", "blog", "pages", "trash"];
-const ESCAPE_TABS: Tab[] = ["studio", "inbox", "calendar", "schedule", "products", "clients", "customers", "studio-reports", "quotes", "extras", "blog", "pages", "trash"];
-const STAY_TABS: Tab[] = ["studio", "inbox", "calendar", "products", "schedule", "clients", "customers", "studio-reports", "coupons", "categories", "banners", "quotes", "extras", "blog", "pages", "trash"];
-const RENTAL_TABS: Tab[] = ["studio", "inbox", "calendar", "schedule", "products", "categories", "clients", "customers", "studio-reports", "quotes", "extras", "blog", "pages", "trash"];
-const ARCH_TABS: Tab[] = ["studio", "inbox", "calendar", "schedule", "products", "categories", "clients", "customers", "studio-reports", "banners", "extras", "blog", "pages", "trash"];
-const STUDIO_TABS: Tab[] = ["studio", "inbox", "calendar", "products", "clients", "customers", "studio-reports", "categories", "banners", "extras", "quotes", "blog", "pages", "trash"];
+const CLINIC_TABS_ALL: Tab[] = ["studio", "inbox", "calendar", "schedule", "products", "clients", "customers", "studio-reports", "events", "categories", "extras", "blog", "pages", "seo", "trash"];
+const ESCAPE_TABS: Tab[] = ["studio", "inbox", "calendar", "schedule", "products", "clients", "customers", "studio-reports", "quotes", "extras", "blog", "pages", "seo", "trash"];
+const STAY_TABS: Tab[] = ["studio", "inbox", "calendar", "products", "schedule", "clients", "customers", "studio-reports", "coupons", "categories", "banners", "quotes", "extras", "blog", "pages", "seo", "trash"];
+const RENTAL_TABS: Tab[] = ["studio", "inbox", "calendar", "schedule", "products", "categories", "clients", "customers", "studio-reports", "quotes", "extras", "blog", "pages", "seo", "trash"];
+const ARCH_TABS: Tab[] = ["studio", "inbox", "calendar", "schedule", "products", "categories", "clients", "customers", "studio-reports", "banners", "extras", "blog", "pages", "seo", "trash"];
+const STUDIO_TABS: Tab[] = ["studio", "inbox", "calendar", "products", "clients", "customers", "studio-reports", "categories", "banners", "extras", "quotes", "blog", "pages", "seo", "trash"];
 
 const EMPTY_SHOP: Shop = { categories: [], products: [] };
 
-export function ShopManager({ data, sample, onData, resumeId, focusProductId, hasBlog, menu: menuSite, sells: sellsMenu, services, bookings, studio: studioSite, clinic: clinicSite, escape, rental, stay, gold, cake, gym, pet, arch, panel, onClose }: Props) {
+export function ShopManager({ data, sample, onData, template, resumeId, focusProductId, hasBlog, menu: menuSite, sells: sellsMenu, services, bookings, studio: studioSite, clinic: clinicSite, escape, rental, stay, gold, cake, gym, pet, arch, panel, onClose }: Props) {
   // A clinic is managed like a studio (bookings first), plus its working hours and events; an escape
   // room the same, with its rooms and no events.
   const clinic = clinicSite || escape || rental || stay || arch;
@@ -218,6 +222,7 @@ export function ShopManager({ data, sample, onData, resumeId, focusProductId, ha
               ["pages", "📄 صفحه‌ها و تماس"],
               ["blog", "📰 بلاگ", shop.posts?.length ? <i key="n" className="shm-count">{showNumber(shop.posts.length)}</i> : null],
               ["reports", "📈 گزارش‌ها"],
+              ["seo", "🔎 سئو و گوگل"],
               ["trash", "🗑 سطل زباله", trashCount ? <i key="n" className="shm-count">{showNumber(trashCount)}</i> : null],
               ["settings", "⚙️ تنظیمات فروشگاه"],
             ] as [Tab, string, ReactNode?][]
@@ -288,6 +293,7 @@ export function ShopManager({ data, sample, onData, resumeId, focusProductId, ha
         {tab === "trash" && <TrashTabs shop={shop} setShop={setShop} resumeId={rid} onChanged={refreshCounts} productsOnly={menu} />}
         {tab === "qr" && <MenuQr resumeId={resumeId} name={data.basics.fullName} />}
         {tab === "settings" && <Settings shop={shop} setShop={setShop} />}
+        {tab === "seo" && template && <SeoPanel data={data} onData={onData} template={template} />}
           </>
         )}
       </div>

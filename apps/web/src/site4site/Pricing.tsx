@@ -1,10 +1,11 @@
-// Pricing: three packages by how much is built, fast delivery as an extra on any of them, the guarantee
+// Pricing: three packages that build the same site and differ only in months of support (support covers
+// changes and fixes); what every package includes; fast delivery as an extra; the guarantee
 // (do not like the finished site before it goes live: the deposit comes back), the steps and common questions.
 
 import { useEffect, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { PageHead, UnitPage } from "./Shell";
-import { DEPOSIT_PERCENT, PACKAGES, RUSH } from "../packages";
+import { DEPOSIT_PERCENT, INCLUDED, PACKAGES, RUSH, SUPPORT_COVERS } from "../packages";
 import { unitByKey } from "./units";
 import "./pages.css";
 
@@ -21,7 +22,7 @@ const STEPS = [
 const FAQ = [
   {
     q: "فرق بسته‌ها چیست؟",
-    a: "در اینکه چه چیزی ساخته می‌شود: پایه برای معرفی کسب‌وکار است، حرفه‌ای فروشگاه یا نوبت‌دهی آنلاین را هم فعال می‌کند و ویژه شخصی‌سازی بیشتر، سئوی اولیه و آموزش دارد. تعداد اصلاح‌ها و مدت پشتیبانی هم با بسته بیشتر می‌شود.",
+    a: `فقط در مدت پشتیبانی. سایتی که می‌سازیم، امکاناتش و کیفیت کار در هر سه بسته یکی است. پشتیبانی شامل ${SUPPORT_COVERS} است و در این مدت تعداد اصلاح‌ها محدود نیست.`,
   },
   {
     q: "قیمت دقیق چطور مشخص می‌شود؟",
@@ -33,7 +34,7 @@ const FAQ = [
   },
   {
     q: "اگر سایت را نپسندم چه؟",
-    a: "قبل از انتشار، سایت کامل را روی آدرس پیش‌نمایش می‌بینید. اگر نپسندید، از داشبوردتان «نپسندیدم» را می‌زنید و کل بیعانه را برمی‌گردانیم. بعد از تأیید و انتشار، به‌جای بازگشت وجه، اصلاح‌ها و پشتیبانی بسته‌تان را دارید.",
+    a: "قبل از انتشار، سایت کامل را روی آدرس پیش‌نمایش می‌بینید. اگر نپسندید، از داشبوردتان «نپسندیدم» را می‌زنید و کل بیعانه را برمی‌گردانیم. بعد از تأیید و انتشار، به‌جای بازگشت وجه، پشتیبانی بسته‌تان را دارید که اصلاح‌ها را هم شامل می‌شود.",
   },
   {
     q: "تحویل فوری یعنی چه؟",
@@ -48,7 +49,7 @@ export function Pricing() {
   }, []);
   return (
     <UnitPage current="pricing">
-      <PageHead plate={u.plate} title="تعرفه‌ها" sub="سه بسته، بسته به اینکه سایتتان چه کارهایی باید بکند." />
+      <PageHead plate={u.plate} title="تعرفه‌ها" sub="سایت در هر سه بسته یکی است؛ فرقشان فقط مدت پشتیبانی است." />
 
       <div className="pr-cards">
         {PACKAGES.map((p) => (
@@ -67,19 +68,27 @@ export function Pricing() {
               <b>{fa(p.from)}</b>
               <span>میلیون تومان</span>
             </p>
-            <ul className="pr-items">
-              {p.items.map((i) => (
-                <li key={i}>{i}</li>
-              ))}
-              <li>{fa(p.revisions)} بار اصلاح رایگان</li>
-              <li>{fa(p.supportMonths)} ماه پشتیبانی</li>
-            </ul>
+            <p className="pr-support">
+              <b>{fa(p.supportMonths)}</b>
+              <span>ماه پشتیبانی</span>
+            </p>
+            <p className="pr-note">اصلاح و تغییرات، رفع اشکال و آموزش، بدون محدودیت تعداد</p>
             <Link to="/templates" className="s4-btn main">
               انتخاب قالب
             </Link>
           </section>
         ))}
       </div>
+
+      <h2 className="s4-h2">در همه‌ی بسته‌ها</h2>
+      <ul className="pr-inc">
+        {INCLUDED.map((i) => (
+          <li key={i.t}>
+            <b>{i.t}</b>
+            <span>{i.s}</span>
+          </li>
+        ))}
+      </ul>
 
       <div className="pr-extras">
         <div className="pr-rush">

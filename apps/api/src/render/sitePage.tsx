@@ -4,7 +4,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { applyHiddenFields, saleEnded, unitPrice, type ResumeData, type Theme, type Visitor } from "@rb/schema";
 import { createHash } from "node:crypto";
-import { SITE_SCRIPTS, buildSeo, getTemplate, inlineScript, type SeoOverrides, pageTitle, truncate } from "@rb/templates";
+import { PRIVATE_PAGES, SITE_SCRIPTS, buildSeo, getTemplate, inlineScript, panelSeo, type SeoOverrides, pageTitle, truncate } from "@rb/templates";
 import { env } from "../env";
 
 /** Escapes text for HTML element content and quoted attribute values. */
@@ -74,9 +74,23 @@ export function renderSitePage(input: {
   // Switched-off fields are dropped before anything is rendered, including the SEO tags.
   const data = applyHiddenFields(input.data, input.theme.hiddenFields);
   const url = input.url && page !== "/" ? input.url.replace(/\/$/, "") + page : input.url;
-  const seo = buildSeo(data, input.seo, url);
+  // What the owner wrote in the panel's SEO tab wins over the site settings; empty fields are made from the content.
+  const home = panelSeo(data);
+  const own = page === "/" ? home : panelSeo(data, page);
+  const pick = (a?: string | null, b?: string | null) => (a?.trim() ? a : b);
+  const seo = buildSeo(
+    data,
+    { title: pick(home.title, input.seo.title), description: pick(home.description, input.seo.description), image: home.image, noindex: home.noindex ?? input.seo.noindex },
+    url,
+    input.theme.templateId,
+  );
   const inner = pageTitle(data, page);
-  if (inner) seo.title = `${inner} | ${seo.title}`;
+  if (page !== "/" && own.title?.trim()) seo.title = own.title.trim();
+  else if (inner) seo.title = `${inner} | ${seo.title}`;
+  if (page !== "/" && own.description?.trim()) seo.description = own.description.trim();
+  // Carts, checkout and accounts stay out of search results.
+  if (PRIVATE_PAGES.some((p) => page === p || page.startsWith(p + "/"))) seo.noindex = true;
+  const verify = data.site?.seo?.google?.trim();
   // A product page describes the product: its own search title and text, its picture and price.
   const product = page.startsWith("/product/") ? data.site?.shop?.products.find((p) => `/product/${p.id}` === page) : undefined;
   if (product) {
@@ -114,8 +128,9 @@ export function renderSitePage(input: {
     `<title>${escapeHtml(seo.title)}</title>`,
     seo.description && `<meta name="description" content="${escapeHtml(seo.description)}">`,
     seo.noindex && `<meta name="robots" content="noindex, nofollow">`,
+    verify && `<meta name="google-site-verification" content="${escapeHtml(verify)}">`,
     seo.url && `<link rel="canonical" href="${escapeHtml(seo.url)}">`,
-    `<meta property="og:type" content="profile">`,
+    `<meta property="og:type" content="${seo.jsonLd["@type"] === "Person" ? "profile" : "website"}">`,
     `<meta property="og:title" content="${escapeHtml(seo.title)}">`,
     seo.description && `<meta property="og:description" content="${escapeHtml(seo.description)}">`,
     seo.image && `<meta property="og:image" content="${escapeHtml(seo.image)}">`,
@@ -181,4 +196,27 @@ export function renderNotFoundPage(): string {
     </main>
   </body>
 </html>`;
+}
+
+/** Pages of a published site listed for search engines: every page but the private ones (cart, accounts…). */
+export function sitemapPaths(templateId: string, data: ResumeData): string[] {
+  const template = getTemplate(templateId);
+  const pages = template.pages ? template.pages(data) : [];
+  const all = ["/", ...pages.filter((p) => p !== "/")];
+  return [...new Set(all)].filter((p) => !PRIVATE_PAGES.some((x) => p === x || p.startsWith(x + "/")));
+}
+
+/** sitemap.xml of a published site; empty when the owner keeps the site out of search results. */
+export function renderSitemap(url: string, paths: string[], noindex: boolean, lastmod?: Date): string {
+  const base = url.replace(/\/$/, "");
+  const day = lastmod ? `<lastmod>${lastmod.toISOString().slice(0, 10)}</lastmod>` : "";
+  const rows = noindex ? [] : paths.map((p) => `  <url><loc>${escapeHtml(p === "/" ? base + "/" : base + encodeURI(p))}</loc>${day}</url>`);
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join("\n")}${rows.length ? "\n" : ""}</urlset>\n`;
+}
+
+/** robots.txt of a published site: the sitemap's address, private pages closed; everything closed with noindex. */
+export function renderRobots(url: string, noindex: boolean): string {
+  if (noindex) return "User-agent: *\nDisallow: /\n";
+  const base = url.replace(/\/$/, "");
+  return ["User-agent: *", ...PRIVATE_PAGES.map((p) => `Disallow: ${p}`), "", `Sitemap: ${base}/sitemap.xml`, ""].join("\n");
 }

@@ -192,7 +192,7 @@ export function OrderDialog({ title, save, onClose, onDone }: { title: string; s
                 {p.name} <small>({p.kind})</small>
               </b>
               <span>
-                از {p.from.toLocaleString("fa-IR")} میلیون تومان · {p.revisions.toLocaleString("fa-IR")} بار اصلاح · {p.supportMonths.toLocaleString("fa-IR")} ماه پشتیبانی
+                {p.supportMonths.toLocaleString("fa-IR")} ماه پشتیبانی · از {p.from.toLocaleString("fa-IR")} میلیون تومان
               </span>
             </label>
           ))}

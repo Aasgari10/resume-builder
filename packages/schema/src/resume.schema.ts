@@ -395,6 +395,18 @@ function buildResumeSchemas(strict: boolean) {
     contactNote: z.string().max(500).optional(),
     mapUrl: optionalUrl, // a map link (Google Maps, Neshan, Balad) for directions
     shop: shop.optional(),
+    // Search engines: set in the site's panel ("سئو"); anything empty is made from the content.
+    seo: z
+      .object({
+        title: z.string().max(70).optional(), // the home page's title in search results
+        description: z.string().max(160).optional(),
+        image: optionalUrl, // the picture shown when a link is shared
+        noindex: z.boolean().optional(), // keep the whole site out of search results
+        google: z.string().max(100).regex(/^[\w-]*$/, "کد تأیید فقط حرف و عدد است").optional(), // Google Search Console verification code
+        // Own title and description per page path ("/about"); the home page uses the fields above.
+        pages: z.record(z.string().max(80), z.object({ title: z.string().max(70).optional(), description: z.string().max(160).optional() })).optional(),
+      })
+      .optional(),
   });
 
   /* ───────────── Full resume ───────────── */

@@ -7,6 +7,7 @@ import { SITE_TEMPLATES } from "@rb/templates";
 import ali from "./art/ali.svg?raw";
 import support from "./art/support.svg?raw";
 import { PageHead, UnitPage } from "./Shell";
+import { PACKAGES } from "../packages";
 import "./pages.css";
 
 const fa = (n: number) => n.toLocaleString("fa-IR");
@@ -24,8 +25,8 @@ const WHY = [
   },
   {
     d: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4",
-    t: "تحویل کامل",
-    s: "سایت سریع و امن، آماده برای موتورهای جستجو.",
+    t: "آماده برای گوگل",
+    s: "سئوی هر صفحه، نقشه‌ی سایت و معرفی کسب‌وکار به گوگل؛ از پنل خودتان هم تنظیمش می‌کنید.",
   },
   {
     d: "M4 12a8 8 0 0 1 16 0v5a2 2 0 0 1-2 2h-1v-6h3 M4 13h3v6H6a2 2 0 0 1-2-2z",
@@ -84,7 +85,7 @@ export function About() {
             <small>قالب آماده</small>
           </div>
           <div>
-            <b>{fa(1)} ماه</b>
+            <b>تا {fa(Math.max(...PACKAGES.map((p) => p.supportMonths)))} ماه</b>
             <small>پشتیبانی بعد از تحویل</small>
           </div>
           <div>
