@@ -1669,3 +1669,18 @@ body:has(.site-editor) { background: #14111f; }
 .so-decision { font-weight: 700; }
 .so-decision.ok { color: #9be38f; }
 .so-decision.no { color: #ff9ec4; }
+
+/* SEO tab of a site's panel */
+.seo-pane { display: grid; gap: 14px; max-width: 760px; }
+.seo-lead { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.9; }
+.seo-box { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.seo-box h3 { margin: 0; font-size: 1rem; }
+.seo-box > .small { margin: -4px 0 0; }
+.seo-serp small { color: #188038; font-size: .8rem; }
+.seo-image { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.seo-image img { width: 120px; aspect-ratio: 1200 / 630; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+.seo-check { display: flex; align-items: center; gap: 8px; font-size: .92rem; cursor: pointer; }
+.seo-set { margin-inline-start: 8px; padding: 1px 8px; border-radius: 99px; font-style: normal; font-size: .75rem; color: #188038; background: #e6f4ea; }
+.shm-seo summary small { margin-inline-start: 6px; color: var(--muted); font-weight: 400; }
+.seo-auto ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; font-size: .9rem; color: var(--muted); }
+.seo-alone { padding: 18px; overflow: auto; }

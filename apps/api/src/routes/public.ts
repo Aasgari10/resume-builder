@@ -12,7 +12,7 @@ import { prisma } from "../db";
 import { env, siteUrl } from "../env";
 import { asyncHandler } from "../lib/http";
 import { subdomainFromHost, validateSubdomain } from "../lib/subdomain";
-import { FONT_ASSETS_PATH, SITE_CSP, renderNotFoundPage, renderSitePage } from "../render/sitePage";
+import { FONT_ASSETS_PATH, SITE_CSP, renderNotFoundPage, renderRobots, renderSitePage, renderSitemap, sitemapPaths } from "../render/sitePage";
 import { loadVisitor } from "./shop";
 
 export const publicRouter = Router();
@@ -71,6 +71,19 @@ async function renderSite(req: Request, res: Response, rawSubdomain: string, pat
     return;
   }
 
+  const url = siteUrl(site.subdomain) ?? `${req.protocol}://${req.get("host")}/s/${site.subdomain}`;
+  const visible = applyHiddenFields(data.data, theme.data.hiddenFields);
+  const noindex = data.data.site?.seo?.noindex ?? site.noindex;
+  // For search engines: the list of pages, and which ones to leave alone.
+  if (path === "/sitemap.xml" || path === "/robots.txt") {
+    const xml = path === "/sitemap.xml";
+    res
+      .status(200)
+      .set({ "Content-Type": xml ? "application/xml; charset=utf-8" : "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" })
+      .send(xml ? renderSitemap(url, sitemapPaths(theme.data.templateId, visible), noindex, site.publishedAt ?? undefined) : renderRobots(url, noindex));
+    return;
+  }
+
   // Single-page templates only have "/"; multi-page ones list their pages for this content.
   const page = resolvePage(getTemplate(theme.data.templateId), applyHiddenFields(data.data, theme.data.hiddenFields), path);
   if (!page) {
@@ -78,7 +91,6 @@ async function renderSite(req: Request, res: Response, rawSubdomain: string, pat
     return;
   }
 
-  const url = siteUrl(site.subdomain) ?? `${req.protocol}://${req.get("host")}/s/${site.subdomain}`;
   const shop = Boolean(getTemplate(theme.data.templateId).shop);
   const html = renderSitePage({
     data: data.data,

@@ -14,6 +14,7 @@ import { AI_ENABLED } from "../features";
 import { getAt, isItemPath, removeItem, setAt } from "./site-edit/paths";
 import { SiteInbox } from "./shop/SiteInbox";
 import { ShopManager } from "./shop/ShopManager";
+import { SeoPanel } from "./shop/SeoPanel";
 import { onSampleChange, resetSampleInbox, sampleAccountAction, sampleBookingVisitor, sampleMessagesApi, sampleOrder, sampleShopFor, sampleSiteForm, sampleVisitor, touchSample } from "./shop/sampleData";
 import { ShopApiContext } from "./shop/shopApi";
 import { api } from "../api";
@@ -97,6 +98,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
   // Shop templates: the preview keeps its own cart and wishlist, as a visitor's browser would.
   const [visitor, setVisitor] = useState<Visitor>(emptyVisitor);
   const [shopOpen, setShopOpen] = useState(false);
+  const [seoOpen, setSeoOpen] = useState(false);
   const [shopFocus, setShopFocus] = useState<string | undefined>();
   const pages = site.pages?.(data) ?? ["/"];
   const page = resolvePage(site, data, requestedPage) ?? "/";
@@ -362,6 +364,11 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
             ⚙️ مدیریت
           </button>
         )}
+        {!site.shop && site.pages && (
+          <button type="button" className="ws-chip" title="عنوان و توضیح در گوگل، عکس اشتراک‌گذاری و کد Search Console" onClick={() => setSeoOpen(true)}>
+            🔎 سئو
+          </button>
+        )}
         {!site.shop && site.kind === "PORTFOLIO" && (
           <button type="button" className="ws-chip" title="پیام‌هایی که بازدیدکننده‌ها از فرم تماس سایت فرستاده‌اند" onClick={() => setInboxOpen(true)}>
             📥 پیام‌ها
@@ -426,9 +433,24 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
           </div>,
           document.body,
         )}
+      {seoOpen &&
+        createPortal(
+          <div className="shm" dir="rtl" role="dialog" aria-label="سئو و گوگل">
+            <header className="shm-head">
+              <h2>🔎 سئو و گوگل</h2>
+              <button type="button" className="btn small" onClick={() => setSeoOpen(false)}>
+                بستن و برگشت به سایت
+              </button>
+            </header>
+            <div className="shm-body seo-alone">
+              <SeoPanel data={raw} onData={onDataChange} template={site} />
+            </div>
+          </div>,
+          document.body,
+        )}
       {shopOpen &&
         createPortal(
-          <ShopManager data={raw} sample={templateSample} onData={onDataChange} resumeId={resumeId} focusProductId={shopFocus} menu={Boolean(site.menu)} sells={Boolean(site.sells)} services={Boolean(site.services)} bookings={Boolean(site.bookings)} studio={Boolean(site.studio)} clinic={Boolean(site.clinic)} escape={Boolean(site.escape)} rental={Boolean(site.rental)} stay={Boolean(site.stay)} gold={Boolean(site.gold)} cake={Boolean(site.cake)} gym={Boolean(site.gym)} pet={Boolean(site.pet)} arch={Boolean(site.arch)} panel={site.panel} hasBlog={Boolean(site.escape || site.rental || site.stay || site.optionalPages?.some((p) => p.path === "/blog"))} onClose={() => { setShopOpen(false); setShopFocus(undefined); }} />,
+          <ShopManager data={raw} sample={templateSample} onData={onDataChange} template={site} resumeId={resumeId} focusProductId={shopFocus} menu={Boolean(site.menu)} sells={Boolean(site.sells)} services={Boolean(site.services)} bookings={Boolean(site.bookings)} studio={Boolean(site.studio)} clinic={Boolean(site.clinic)} escape={Boolean(site.escape)} rental={Boolean(site.rental)} stay={Boolean(site.stay)} gold={Boolean(site.gold)} cake={Boolean(site.cake)} gym={Boolean(site.gym)} pet={Boolean(site.pet)} arch={Boolean(site.arch)} panel={site.panel} hasBlog={Boolean(site.escape || site.rental || site.stay || site.optionalPages?.some((p) => p.path === "/blog"))} onClose={() => { setShopOpen(false); setShopFocus(undefined); }} />,
           document.body,
         )}
       {target &&

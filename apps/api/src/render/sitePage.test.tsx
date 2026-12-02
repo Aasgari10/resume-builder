@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { defaultTheme, type ResumeData } from "@rb/schema";
 import { createHash } from "node:crypto";
 import { getTemplate, sampleResume } from "@rb/templates";
-import { SITE_CSP, escapeHtml, jsonForScript, renderSitePage } from "./sitePage";
+import { SITE_CSP, escapeHtml, jsonForScript, renderRobots, renderSitePage, renderSitemap, sitemapPaths } from "./sitePage";
 
 const theme = defaultTheme("minimal-portfolio", "fa");
 
@@ -80,4 +80,36 @@ test("page: a template's own script runs only by its hash; user content adds non
   assert.ok(SITE_CSP.includes(hash), "its hash is in the page's policy");
   assert.ok(!html.includes("alert(1)</script>"), "user content cannot close or add a script");
   assert.match(SITE_CSP, /media-src 'self' https:/);
+});
+
+test("seo: the panel's settings win, per page too, with the verification tag", () => {
+  const data = sampleResume("fa");
+  data.site = { ...(data.site ?? { gallery: [] }), seo: { title: "کافه‌ی من", description: "بهترین قهوه", google: "abc-123", pages: { "/about": { title: "درباره‌ی کافه" } } } };
+  const html = render(data, { title: "از تنظیمات سایت" });
+  assert.match(html, /<title>کافه‌ی من<\/title>/);
+  assert.match(html, /<meta name="description" content="بهترین قهوه">/);
+  assert.match(html, /<meta name="google-site-verification" content="abc-123">/);
+});
+
+test("seo: business templates introduce themselves as a local business; private pages are noindex", () => {
+  const t = getTemplate("kafe-site");
+  const data = t.sample!("fa");
+  const kafe = defaultTheme("kafe-site", "fa");
+  const home = renderSitePage({ data, theme: kafe, seo: {}, url: "https://kafe.example.ir" });
+  assert.match(home, /"@type":"CafeOrCoffeeShop"/);
+  assert.match(home, /<meta property="og:type" content="website">/);
+  const cart = renderSitePage({ data, theme: kafe, seo: {}, url: "https://kafe.example.ir", page: "/cart" });
+  assert.match(cart, /<meta name="robots" content="noindex, nofollow">/);
+});
+
+test("seo: sitemap lists public pages only; robots points to it, or closes everything", () => {
+  const data = getTemplate("homemart-shop").sample!("fa");
+  const paths = sitemapPaths("homemart-shop", data);
+  assert.ok(paths.includes("/") && paths.some((p) => p.startsWith("/product/")));
+  assert.ok(!paths.includes("/cart") && !paths.includes("/checkout"));
+  const xml = renderSitemap("https://shop.example.ir", paths, false);
+  assert.match(xml, /<loc>https:\/\/shop\.example\.ir\/<\/loc>/);
+  assert.equal((renderSitemap("https://x.ir", paths, true).match(/<url>/g) ?? []).length, 0);
+  assert.match(renderRobots("https://shop.example.ir", false), /Sitemap: https:\/\/shop\.example\.ir\/sitemap\.xml/);
+  assert.equal(renderRobots("https://x.ir", true), "User-agent: *\nDisallow: /\n");
 });

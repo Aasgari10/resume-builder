@@ -21,7 +21,7 @@ The site is Persian and right-to-left, drawn as a night-time building: each lit 
 
 1. **Browse.** `/templates` shows every template with pictures, a live preview and comments (likes, and answers from the team).
 2. **Try.** Opening a template starts the editor at once, without an account. Texts and pictures are edited directly on the page, and any page, section or field can be switched off. The draft stays in the browser until the visitor saves it.
-3. **Order.** Saving or ordering asks for a phone number (one-time code) and a first and last name. The order form offers three packages by how much is built («پایه», «حرفه‌ای», «ویژه»), and fast delivery as an extra.
+3. **Order.** Saving or ordering asks for a phone number (one-time code) and a first and last name. The order form offers three packages, the same site with 1, 3 or 6 months of support («پایه», «حرفه‌ای», «ویژه»; support covers changes and fixes), and fast delivery as an extra.
 4. **Call and deposit.** The order is «تأیید اولیه» and the customer is told the team will call. The deposit is 30% of the agreed price. There is no payment gateway yet: the card number is given by phone, and the admin marks the order «تأیید شده» once the deposit arrives.
 5. **Build and preview.** The admin moves the order on («در حال ساخت») and writes in its thread. When the site is done, it goes on a preview address and the order becomes «آماده‌ی بررسی».
 6. **Approve or refund.** In the dashboard the customer approves (pays the rest; the site is published, «تحویل شد») or does not like it, and the deposit is paid back («بیعانه برگشت داده شد»). The rules are on `/terms`.
@@ -42,6 +42,10 @@ Customers do not publish sites themselves: the studio builds and publishes them.
 - Site orders: status, thread with the customer, the customer's design.
 - Tickets, comments (on templates and blog posts), blog posts, users, waitlist, template prices, published sites, payments.
 - Badges on the tabs for new orders, tickets, unanswered comments, new users and waitlist entries.
+
+**SEO**
+- Every template's panel has a «سئو و گوگل» tab (templates without a panel: a «سئو» button in the editor bar): the home page's and each page's title and description with a Google preview, the share picture, Search Console verification and a switch to stay out of search results. Stored in `site.seo`; products have their own fields.
+- Automatic on published sites: `sitemap.xml` and `robots.txt`, Open Graph tags, schema.org data (business templates as their kind of local business, with phone and address; personal sites as a Person), private pages (cart, checkout, accounts) kept out of search results.
 
 **Inside the templates**
 Business templates are complete sites: a shop with cart, checkout, coupons and orders; online booking with capacity (per service, room, hour or night); visitor accounts; a management panel with inbox, calendar and reports; and a demo mode with reset, so visitors can try them for real.
@@ -217,7 +221,7 @@ npm run admin:grant -w @rb/api -- 09121234567 --revoke
 
 ### Site orders
 
-In catalog mode customers do not publish themselves: they shape a template in the editor and order it, choosing a package (`tier`: `STAIRS` پایه, `LIFT` حرفه‌ای or `BELL` ویژه, by how much is built) and optionally fast delivery (`rush`). Each order keeps a copy of the design and a message thread.
+In catalog mode customers do not publish themselves: they shape a template in the editor and order it, choosing a package (`tier`: `STAIRS` پایه, `LIFT` حرفه‌ای or `BELL` ویژه, by months of support) and optionally fast delivery (`rush`). Each order keeps a copy of the design and a message thread.
 
 | Method | Path | Body | Description |
 |---|---|---|---|

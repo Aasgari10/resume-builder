@@ -51,7 +51,7 @@ export { withPlaceholders } from "./placeholders";
 export { isDummyUrl } from "./format";
 export { Silhouette } from "./avatar";
 export { formatPeriod, formatYearMonth, safeUrl } from "./format";
-export { buildSeo, truncate, type SeoMeta, type SeoOverrides } from "./seo";
+export { BUSINESS_TYPE, PRIVATE_PAGES, buildSeo, panelSeo, truncate, type SeoMeta, type SeoOverrides } from "./seo";
 
 const minimalPortfolio: TemplateDefinition = {
   id: "minimal-portfolio",
