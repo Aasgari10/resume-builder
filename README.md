@@ -1,6 +1,8 @@
-# site4site
+<p align="right">
+  <a href="README.fa.md"><img src="https://img.shields.io/badge/language-Persian-ff5fa2?style=flat-square&labelColor=272039" alt="فارسی"></a>
+</p>
 
-**English** · [فارسی](README.fa.md)
+# site4site
 
 The website of **site4site**, a Persian web design studio. Customers browse ready-made website templates, try one in a live editor with their own texts and pictures, and order it. The team calls the customer, builds the site and keeps them posted through the customer's dashboard.
 
