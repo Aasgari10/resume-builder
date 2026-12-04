@@ -6,7 +6,7 @@ import { Badge, noteTotal, useNotes } from "../notify";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../auth";
 import phoneArt from "./art/building-phone.svg?raw";
-import { CONTACT, CONTACT_LINKS, Icon, TRUST_BADGES, UNITS, type IconName, type UnitKey } from "./units";
+import { Icon, REACH, TRUST_BADGES, UNITS, type UnitKey } from "./units";
 
 import "./site4site.css";
 
@@ -144,12 +144,7 @@ export function PageHead({ plate, title, sub, sides = true }: { plate: string; t
 }
 
 export function Footer() {
-  const reach: { icon: IconName; label: string; href: string; out?: boolean }[] = [
-    { icon: "contact", label: `تلفن ${CONTACT.phone}`, href: CONTACT_LINKS.phone },
-    { icon: "whatsapp", label: "واتس‌اپ", href: CONTACT_LINKS.whatsapp, out: true },
-    { icon: "telegram", label: "تلگرام", href: CONTACT_LINKS.telegram, out: true },
-    { icon: "instagram", label: "اینستاگرام", href: CONTACT_LINKS.instagram, out: true },
-  ];
+  const reach = REACH;
   const ext = (out?: boolean) => (out ? { target: "_blank", rel: "noopener noreferrer" } : {});
   // Four columns of four rows each, so they end on the same line.
   const columns: { title: string; links: { to: string; label: string }[] }[] = [
@@ -192,6 +187,7 @@ export function Footer() {
             <div className="s4-foot-col s4-foot-brand">
               <Logo />
               <p>سایت آماده با پنل مدیریت، برای کسب‌وکارهای کوچک و بزرگ.</p>
+              {reach.length > 0 && (
               <div className="s4-soc">
                 {reach.map((r) => (
                   <a key={r.icon} href={r.href} aria-label={r.label} title={r.label} {...ext(r.out)}>
@@ -199,6 +195,7 @@ export function Footer() {
                   </a>
                 ))}
               </div>
+              )}
             </div>
             {columns.map((c) => (
               <div key={c.title} className="s4-foot-col">
