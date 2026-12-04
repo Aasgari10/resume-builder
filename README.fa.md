@@ -1,8 +1,10 @@
+<p align="left">
+  <a href="README.md"><img src="https://img.shields.io/badge/language-English-7fe7e1?style=flat-square&labelColor=272039" alt="English"></a>
+</p>
+
 <div dir="rtl">
 
 # site4site
-
-[English](README.md) · **فارسی**
 
 سایت **site4site**، یک استودیوی طراحی سایت. مشتری قالب‌های آماده را می‌بیند، یکی را با متن و عکس خودش در ویرایشگر زنده امتحان می‌کند و سفارش می‌دهد. تیم با مشتری تماس می‌گیرد، سایت را می‌سازد و از طریق داشبورد مشتری او را در جریان کار نگه می‌دارد.
 
