@@ -46,12 +46,14 @@ export function Icon({ name }: { name: IconName }) {
 }
 
 /** How to reach site4site: shown on the contact page and as the footer icons. */
+/**
+ * How to reach site4site. Empty for now: a way with no value is not shown anywhere (footer icons,
+ * contact page). Fill one in to show it, e.g. phone "0912…", telegram and instagram as usernames.
+ */
 export const CONTACT = {
-  phone: "09185612083",
-  tel: "+989185612083",
-  telegram: "Aasgari10",
-  instagram: "ali_asgari2083",
-  whatsapp: "989185612083",
+  phone: "", // 09xxxxxxxxx; also used for WhatsApp
+  telegram: "", // username, without @
+  instagram: "", // username
 };
 
 /**
@@ -61,12 +63,13 @@ export const CONTACT = {
  */
 export const TRUST_BADGES: { label: string; img: string; href: string }[] = [];
 
-export const CONTACT_LINKS = {
-  phone: `tel:${CONTACT.tel}`,
-  telegram: `https://t.me/${CONTACT.telegram}`,
-  instagram: `https://instagram.com/${CONTACT.instagram}`,
-  whatsapp: `https://wa.me/${CONTACT.whatsapp}`,
-};
+/** The ways to reach us that are filled in, in this order; empty ones are left out. */
+export const REACH: { key: "phone" | "whatsapp" | "telegram" | "instagram"; icon: IconName; label: string; value: string; href: string; out?: boolean }[] = [
+  CONTACT.phone && { key: "phone" as const, icon: "contact" as IconName, label: "تلفن", value: CONTACT.phone, href: `tel:+98${CONTACT.phone.replace(/^0/, "")}` },
+  CONTACT.phone && { key: "whatsapp" as const, icon: "whatsapp" as IconName, label: "واتس‌اپ", value: CONTACT.phone, href: `https://wa.me/98${CONTACT.phone.replace(/^0/, "")}`, out: true },
+  CONTACT.telegram && { key: "telegram" as const, icon: "telegram" as IconName, label: "تلگرام", value: `@${CONTACT.telegram}`, href: `https://t.me/${CONTACT.telegram}`, out: true },
+  CONTACT.instagram && { key: "instagram" as const, icon: "instagram" as IconName, label: "اینستاگرام", value: CONTACT.instagram, href: `https://instagram.com/${CONTACT.instagram}`, out: true },
+].filter(Boolean) as never;
 
 /** Menu order: what a visitor looks for first comes first. */
 export const UNITS: readonly Unit[] = [

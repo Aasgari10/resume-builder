@@ -4,15 +4,14 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { PageHead, UnitPage } from "./Shell";
-import { CONTACT, CONTACT_LINKS, Icon, unitByKey, type IconName } from "./units";
+import { Icon, REACH, unitByKey, type IconName } from "./units";
 import "./pages.css";
 
-const WAYS: { icon: IconName; title: string; value: string; note: string; href: string; out?: boolean }[] = [
-  { icon: "contact", title: "تلفن", value: CONTACT.phone.replace(/(\d{4})(\d{3})(\d{4})/, "$1 $2 $3"), note: "در ساعت‌های کاری جواب می‌دهیم.", href: CONTACT_LINKS.phone },
-  { icon: "whatsapp", title: "واتس‌اپ", value: CONTACT.phone.replace(/(\d{4})(\d{3})(\d{4})/, "$1 $2 $3"), note: "پیام یا تماس واتس‌اپی.", href: CONTACT_LINKS.whatsapp, out: true },
-  { icon: "telegram", title: "تلگرام", value: `@${CONTACT.telegram}`, note: "پیام بدهید؛ زود جواب می‌گیرید.", href: CONTACT_LINKS.telegram, out: true },
-  { icon: "instagram", title: "اینستاگرام", value: CONTACT.instagram, note: "نمونه‌کارها و خبرهای تازه.", href: CONTACT_LINKS.instagram, out: true },
-];
+const NOTE = { phone: "در ساعت‌های کاری جواب می‌دهیم.", whatsapp: "پیام یا تماس واتس‌اپی.", telegram: "پیام بدهید؛ زود جواب می‌گیرید.", instagram: "نمونه‌کارها و خبرهای تازه." };
+const spaced = (v: string) => v.replace(/^(\d{4})(\d{3})(\d{4})$/, "$1 $2 $3");
+
+/** The filled-in ways to reach us; none shows only the support box. */
+const WAYS: { icon: IconName; title: string; value: string; note: string; href: string; out?: boolean }[] = REACH.map((r) => ({ icon: r.icon, title: r.label, value: spaced(r.value), note: NOTE[r.key], href: r.href, out: r.out }));
 
 export function Contact() {
   const u = unitByKey("contact");
@@ -21,8 +20,9 @@ export function Contact() {
   }, []);
   return (
     <UnitPage current="contact">
-      <PageHead plate={u.plate} title="تماس با ما" sub="هر راهی که برایتان راحت‌تر است؛ ما همین‌جا هستیم." />
+      <PageHead plate={u.plate} title="تماس با ما" sub={WAYS.length ? "هر راهی که برایتان راحت‌تر است؛ ما همین‌جا هستیم." : "از پشتیبانی برایمان بنویسید؛ همین‌جا جواب می‌دهیم."} />
 
+      {WAYS.length > 0 && (
       <div className="ct-ways">
         {WAYS.map((w) => (
           <a key={w.title} href={w.href} className="ct-way" {...(w.out ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
@@ -35,6 +35,7 @@ export function Contact() {
           </a>
         ))}
       </div>
+      )}
 
       <div className="tp-more ct-more">
         <div>
