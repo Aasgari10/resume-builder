@@ -8,74 +8,75 @@ import { Link } from "react-router-dom";
 import { ApiError, api, type SiteOrderSummary, type SupportInfo, type Ticket, type TicketSummary, type TicketTopic } from "../api";
 import { useAuth } from "../auth";
 import { OrderThread } from "../components/siteOrders";
-import { TICKET_TOPIC, TicketPill } from "../components/tickets";
-import { formatDate } from "../format";
+import { TICKET_TOPIC, TICKET_TOPIC_EN, TicketPill } from "../components/tickets";
 import { PageHead, UnitPage } from "./Shell";
-import { unitByKey } from "./units";
+import { unitByKey, unitPlate } from "./units";
+import { useLang, type T } from "./lang";
 import "./pages.css";
 
-const fa = (n: number) => n.toLocaleString("fa-IR");
-
-function rules(r: SupportInfo["rules"]) {
+function rules(r: SupportInfo["rules"], tr: T, fa: (n: number) => string) {
   return [
-    "برای ارسال تیکت وارد حساب کاربری شوید؛ پاسخ را همین‌جا می‌بینید و با پیامک خبرتان می‌کنیم.",
-    "هر تیکت درباره‌ی یک موضوع باشد. اگر درباره‌ی سفارش است، سفارشتان را در فرم انتخاب کنید.",
-    `هم‌زمان حداکثر ${fa(r.maxOpen)} تیکت باز می‌توانید داشته باشید؛ وقتی مشکل حل شد، تیکت را ببندید.`,
-    `مشکل را با جزئیات بنویسید (دست‌کم ${fa(r.minText)} حرف): چه کردید، چه دیدید و انتظار چه داشتید.`,
-    "پشتیبانی هر سایت تا یک ماه بعد از تحویل رایگان است.",
-    "به تیکت‌ها در ساعت‌های کاری پاسخ می‌دهیم؛ پشتیبانی شبانه‌روزی نیست.",
-    "رمز، کد ورود یا اطلاعات کارت بانکی را هرگز در تیکت ننویسید.",
+    tr("Sign in to send a ticket; you read the answer right here and we let you know by SMS.", "برای ارسال تیکت وارد حساب کاربری شوید؛ پاسخ را همین‌جا می‌بینید و با پیامک خبرتان می‌کنیم."),
+    tr("Keep each ticket to one subject. If it's about an order, choose the order in the form.", "هر تیکت درباره‌ی یک موضوع باشد. اگر درباره‌ی سفارش است، سفارشتان را در فرم انتخاب کنید."),
+    tr(`You can have up to ${fa(r.maxOpen)} open tickets at once; close a ticket once it's solved.`, `هم‌زمان حداکثر ${fa(r.maxOpen)} تیکت باز می‌توانید داشته باشید؛ وقتی مشکل حل شد، تیکت را ببندید.`),
+    tr(`Describe the problem in detail (at least ${fa(r.minText)} characters): what you did, what you saw, what you expected.`, `مشکل را با جزئیات بنویسید (دست‌کم ${fa(r.minText)} حرف): چه کردید، چه دیدید و انتظار چه داشتید.`),
+    tr("Support is free for the months your package includes, counted from when the site goes live.", "پشتیبانی هر سایت تا یک ماه بعد از تحویل رایگان است."),
+    tr("We answer tickets during working hours; support is not round the clock.", "به تیکت‌ها در ساعت‌های کاری پاسخ می‌دهیم؛ پشتیبانی شبانه‌روزی نیست."),
+    tr("Never write a password, login code or bank card details in a ticket.", "رمز، کد ورود یا اطلاعات کارت بانکی را هرگز در تیکت ننویسید."),
   ];
 }
 
 export function Support() {
+  const { t: tr, num: fa, date } = useLang();
   const u = unitByKey("support");
   const { user, loading } = useAuth();
   const [info, setInfo] = useState<SupportInfo | null>(null);
   useEffect(() => {
-    document.title = "پشتیبانی | site4site";
     api.support
       .info()
       .then(setInfo)
       .catch(() => setInfo({ ticketsEnabled: true, rules: { maxOpen: 3, minText: 10, maxText: 2000 } }));
   }, []);
+  useEffect(() => {
+    document.title = `${tr("Support", "پشتیبانی")} | site4site`;
+  }, [tr]);
 
   return (
     <UnitPage current="support">
-      <PageHead plate={u.plate} title="پشتیبانی" sub="سؤال یا مشکلی دارید؟ تیکت بفرستید؛ جواب را همین‌جا می‌بینید." />
+      <PageHead plate={unitPlate(u, tr, fa)} title={tr("Support", "پشتیبانی")} sub={tr("A question or a problem? Send a ticket; you'll see the answer right here.", "سؤال یا مشکلی دارید؟ تیکت بفرستید؛ جواب را همین‌جا می‌بینید.")} />
 
       <div className="sp-top">
         <div className="sp-rules ab-paper">
-          <h2>شرایط ارسال تیکت</h2>
-          <ol>{info && rules(info.rules).map((r) => <li key={r}>{r}</li>)}</ol>
+          <h2>{tr("Before you send a ticket", "شرایط ارسال تیکت")}</h2>
+          <ol>{info && rules(info.rules, tr, fa).map((r) => <li key={r}>{r}</li>)}</ol>
         </div>
         <div className="sp-side">
           <div>
-            <b>سؤال درباره‌ی سفارش؟</b>
-            <p>پیام‌های هر سفارش در «سفارش‌های من» هم هست.</p>
+            <b>{tr("A question about an order?", "سؤال درباره‌ی سفارش؟")}</b>
+            <p>{tr("Each order's messages are also in “My orders”.", "پیام‌های هر سفارش در «سفارش‌های من» هم هست.")}</p>
             <Link to="/account/orders" className="s4-btn ghost">
-              سفارش‌های من
+              {tr("My orders", "سفارش‌های من")}
             </Link>
           </div>
           <div>
-            <b>هنوز سفارش نداده‌اید؟</b>
-            <p>قیمت و زمان بسته‌ها را در تعرفه‌ها ببینید.</p>
+            <b>{tr("Not ordered yet?", "هنوز سفارش نداده‌اید؟")}</b>
+            <p>{tr("See the packages' prices on the pricing page.", "قیمت و زمان بسته‌ها را در تعرفه‌ها ببینید.")}</p>
             <Link to="/pricing" className="s4-btn ghost">
-              تعرفه‌ها
+              {tr("Pricing", "تعرفه‌ها")}
             </Link>
           </div>
         </div>
       </div>
 
-      <h2 className="s4-h2">میز پشتیبانی</h2>
+      <h2 className="s4-h2">{tr("Support desk", "میز پشتیبانی")}</h2>
       {loading || !info ? (
         <p className="sp-empty">…</p>
       ) : !user ? (
         <div className="sp-empty">
-          <b>برای ارسال تیکت وارد حساب کاربری شوید</b>
-          <p>با شماره‌ی موبایل و کد پیامکی، بدون رمز.</p>
+          <b>{tr("Sign in to send a ticket", "برای ارسال تیکت وارد حساب کاربری شوید")}</b>
+          <p>{tr("With your mobile number and an SMS code, no password.", "با شماره‌ی موبایل و کد پیامکی، بدون رمز.")}</p>
           <Link to="/login" state={{ from: "/support" }} className="s4-btn main">
-            ورود / ثبت‌نام
+            {tr("Sign in", "ورود / ثبت‌نام")}
           </Link>
         </div>
       ) : (
@@ -87,6 +88,7 @@ export function Support() {
 
 /** The signed-in customer's tickets, the new-ticket form and the open conversation (also in the dashboard). */
 export function Desk({ info }: { info: SupportInfo }) {
+  const { t: tr, num: fa, date } = useLang();
   const [tickets, setTickets] = useState<TicketSummary[] | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [open, setOpen] = useState<Ticket | null>(null);
@@ -100,7 +102,7 @@ export function Desk({ info }: { info: SupportInfo }) {
         setTickets(r.tickets);
         if (r.tickets.length === 0) setWriting(true);
       })
-      .catch((e) => setError(e instanceof ApiError ? e.message : "خطا در بارگذاری"));
+      .catch((e) => setError(e instanceof ApiError ? e.message : tr("Could not load", "خطا در بارگذاری")));
   }, []);
   useEffect(load, [load]);
 
@@ -113,7 +115,7 @@ export function Desk({ info }: { info: SupportInfo }) {
         refreshNotes();
         setTickets((list) => list?.map((t) => (t.id === openId ? { ...t, unreadByUser: false } : t)) ?? list);
       })
-      .catch((e) => setError(e instanceof ApiError ? e.message : "تیکت پیدا نشد"));
+      .catch((e) => setError(e instanceof ApiError ? e.message : tr("Ticket not found", "تیکت پیدا نشد")));
   }, [openId]);
 
   const openCount = tickets?.filter((t) => t.status !== "CLOSED").length ?? 0;
@@ -126,7 +128,7 @@ export function Desk({ info }: { info: SupportInfo }) {
 
   return (
     <div className="sp-desk">
-      {!info.ticketsEnabled && <p className="sp-off">ارسال تیکت تازه فعلاً بسته است؛ تیکت‌های باز شما مثل قبل کار می‌کنند.</p>}
+      {!info.ticketsEnabled && <p className="sp-off">{tr("New tickets are paused for now; your open tickets carry on as before.", "ارسال تیکت تازه فعلاً بسته است؛ تیکت‌های باز شما مثل قبل کار می‌کنند.")}</p>}
       {error && <p className="sp-error">{error}</p>}
       <div className="sp-layout">
         <aside className="sp-list">
@@ -139,10 +141,10 @@ export function Desk({ info }: { info: SupportInfo }) {
               setWriting(true);
             }}
           >
-            + تیکت تازه
+            {tr("+ New ticket", "+ تیکت تازه")}
           </button>
-          {info.ticketsEnabled && openCount >= info.rules.maxOpen && <small className="sp-hint">{fa(info.rules.maxOpen)} تیکت باز دارید؛ برای تیکت تازه یکی را ببندید.</small>}
-          {tickets?.length === 0 && <small className="sp-hint">هنوز تیکتی نفرستاده‌اید.</small>}
+          {info.ticketsEnabled && openCount >= info.rules.maxOpen && <small className="sp-hint">{tr(`You have ${fa(info.rules.maxOpen)} open tickets; close one to send a new one.`, `${fa(info.rules.maxOpen)} تیکت باز دارید؛ برای تیکت تازه یکی را ببندید.`)}</small>}
+          {tickets?.length === 0 && <small className="sp-hint">{tr("You haven't sent a ticket yet.", "هنوز تیکتی نفرستاده‌اید.")}</small>}
           <ul>
             {tickets?.map((t) => (
               <li key={t.id}>
@@ -156,12 +158,12 @@ export function Desk({ info }: { info: SupportInfo }) {
                 >
                   <span className="top">
                     <b>{t.subject}</b>
-                    {t.unreadByUser && <i className="so-dot" aria-label="پاسخ تازه" />}
+                    {t.unreadByUser && <i className="so-dot" aria-label={tr("New answer", "پاسخ تازه")} />}
                   </span>
                   <span className="meta">
                     <TicketPill status={t.status} />
                     <small>
-                      {formatDate(t.updatedAt)} · <span className="ltr">{t.code}</span>
+                      {date(t.updatedAt)} · <span className="ltr">{t.code}</span>
                     </small>
                   </span>
                 </button>
@@ -181,21 +183,21 @@ export function Desk({ info }: { info: SupportInfo }) {
               }}
             />
           ) : !open ? (
-            <p className="sp-hint center sp-pick">یک تیکت را انتخاب کنید تا گفتگویش این‌جا باز شود.</p>
+            <p className="sp-hint center sp-pick">{tr("Choose a ticket to open its conversation here.", "یک تیکت را انتخاب کنید تا گفتگویش این‌جا باز شود.")}</p>
           ) : (
             <div className="sp-ticket">
               <div className="sp-head">
                 <div>
                   <h3>{open.subject}</h3>
                   <small>
-                    {TICKET_TOPIC[open.topic]}
+                    {tr(TICKET_TOPIC_EN[open.topic], TICKET_TOPIC[open.topic])}
                     {open.orderCode && (
                       <>
                         {" "}
-                        · سفارش <span className="ltr">{open.orderCode}</span>
+                        · {tr("Order", "سفارش")} <span className="ltr">{open.orderCode}</span>
                       </>
                     )}{" "}
-                    · کد <span className="ltr">{open.code}</span> · {formatDate(open.createdAt)}
+                    · {tr("Code", "کد")} <span className="ltr">{open.code}</span> · {date(open.createdAt)}
                   </small>
                 </div>
                 <TicketPill status={open.status} />
@@ -204,12 +206,12 @@ export function Desk({ info }: { info: SupportInfo }) {
                 lines={open.messages}
                 me="customer"
                 minLength={info.rules.minText}
-                closed={open.status === "CLOSED" ? "این تیکت بسته شده است. برای موضوع تازه، تیکت تازه بفرستید." : undefined}
+                closed={open.status === "CLOSED" ? tr("This ticket is closed. For something new, send a new ticket.", "این تیکت بسته شده است. برای موضوع تازه، تیکت تازه بفرستید.") : undefined}
                 onSend={async (text) => changed((await api.support.send(open.id, text)).ticket)}
               />
               {open.status !== "CLOSED" && (
                 <button type="button" className="s4-btn ghost sp-close" onClick={async () => changed((await api.support.close(open.id)).ticket)}>
-                  مشکلم حل شد، تیکت را ببند
+                  {tr("Solved, close the ticket", "مشکلم حل شد، تیکت را ببند")}
                 </button>
               )}
             </div>
@@ -221,6 +223,7 @@ export function Desk({ info }: { info: SupportInfo }) {
 }
 
 function NewTicket({ info, onDone }: { info: SupportInfo; onDone: (t: Ticket) => void }) {
+  const { t: tr, num: fa, date } = useLang();
   const [topic, setTopic] = useState<TicketTopic>("TECHNICAL");
   const [subject, setSubject] = useState("");
   const [orderCode, setOrderCode] = useState("");
@@ -244,29 +247,29 @@ function NewTicket({ info, onDone }: { info: SupportInfo; onDone: (t: Ticket) =>
       const { ticket } = await api.support.create({ topic, subject, text, orderCode: topic === "ORDER" && orderCode ? orderCode : undefined });
       onDone(ticket);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "تیکت فرستاده نشد");
+      setError(err instanceof ApiError ? err.message : tr("The ticket was not sent", "تیکت فرستاده نشد"));
       setBusy(false);
     }
   }
 
   return (
     <form className="sp-form" onSubmit={submit}>
-      <h3>تیکت تازه</h3>
+      <h3>{tr("New ticket", "تیکت تازه")}</h3>
       <label>
-        <span>موضوع</span>
+        <span>{tr("Topic", "موضوع")}</span>
         <select value={topic} onChange={(e) => setTopic(e.target.value as TicketTopic)}>
           {Object.entries(TICKET_TOPIC).map(([k, label]) => (
             <option key={k} value={k}>
-              {label}
+              {tr(TICKET_TOPIC_EN[k as TicketTopic], label)}
             </option>
           ))}
         </select>
       </label>
       {topic === "ORDER" && (
         <label>
-          <span>کدام سفارش؟</span>
+          <span>{tr("Which order?", "کدام سفارش؟")}</span>
           <select value={orderCode} onChange={(e) => setOrderCode(e.target.value)}>
-            <option value="">{orders.length ? "انتخاب کنید (اختیاری)" : "سفارشی ثبت نکرده‌اید"}</option>
+            <option value="">{orders.length ? tr("Choose (optional)", "انتخاب کنید (اختیاری)") : tr("You have no orders", "سفارشی ثبت نکرده‌اید")}</option>
             {orders.map((o) => (
               <option key={o.id} value={o.code}>
                 {o.business || o.title} · {o.code}
@@ -276,11 +279,11 @@ function NewTicket({ info, onDone }: { info: SupportInfo; onDone: (t: Ticket) =>
         </label>
       )}
       <label>
-        <span>عنوان</span>
-        <input value={subject} onChange={(e) => setSubject(e.target.value)} required minLength={3} maxLength={120} placeholder="مثلاً: پنل مدیریت باز نمی‌شود" />
+        <span>{tr("Subject", "عنوان")}</span>
+        <input value={subject} onChange={(e) => setSubject(e.target.value)} required minLength={3} maxLength={120} placeholder={tr("e.g. The management panel won't open", "مثلاً: پنل مدیریت باز نمی‌شود")} />
       </label>
       <label>
-        <span>توضیح</span>
+        <span>{tr("Details", "توضیح")}</span>
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -288,7 +291,7 @@ function NewTicket({ info, onDone }: { info: SupportInfo; onDone: (t: Ticket) =>
           rows={6}
           minLength={info.rules.minText}
           maxLength={info.rules.maxText}
-          placeholder="چه کردید، چه دیدید و انتظار چه داشتید؟"
+          placeholder={tr("What did you do, what did you see, and what did you expect?", "چه کردید، چه دیدید و انتظار چه داشتید؟")}
         />
         <small>
           {fa(text.trim().length)} / {fa(info.rules.maxText)}
@@ -296,7 +299,7 @@ function NewTicket({ info, onDone }: { info: SupportInfo; onDone: (t: Ticket) =>
       </label>
       {error && <p className="sp-error">{error}</p>}
       <button className="s4-btn main" disabled={busy || text.trim().length < info.rules.minText || subject.trim().length < 3}>
-        {busy ? "در حال فرستادن…" : "فرستادن تیکت"}
+        {busy ? tr("Sending…", "در حال فرستادن…") : tr("Send ticket", "فرستادن تیکت")}
       </button>
     </form>
   );

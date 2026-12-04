@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { useLang } from "../site4site/lang";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ApiError, api, type User } from "../api";
 import { useAuth } from "../auth";
@@ -6,6 +7,7 @@ import { PageHead, UnitPage } from "../site4site/Shell";
 import "../site4site/pages.css";
 
 export function Login() {
+  const { t, num } = useLang();
   const { user, setUser } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -49,7 +51,7 @@ export function Login() {
         setStep("code");
         setResendIn(seconds);
       }
-      setError(err instanceof ApiError ? err.message : "خطای ناشناخته");
+      setError(err instanceof ApiError ? err.message : t("Unknown error", "خطای ناشناخته"));
     } finally {
       setBusy(false);
     }
@@ -69,7 +71,7 @@ export function Login() {
         setStep("name");
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "خطای ناشناخته");
+      setError(err instanceof ApiError ? err.message : t("Unknown error", "خطای ناشناخته"));
     } finally {
       setBusy(false);
     }
@@ -84,7 +86,7 @@ export function Login() {
       setUser(r.user);
       navigate(redirectTo, { replace: true });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "خطای ناشناخته");
+      setError(err instanceof ApiError ? err.message : t("Unknown error", "خطای ناشناخته"));
     } finally {
       setBusy(false);
     }
@@ -94,32 +96,32 @@ export function Login() {
 
   return (
     <UnitPage>
-      <PageHead plate="در ورودی" title="ورود / ثبت‌نام" sub="با شماره‌ی موبایل و کد پیامکی؛ بدون رمز." />
+      <PageHead plate={t("Front door", "در ورودی")} title={t("Sign in / Sign up", "ورود / ثبت‌نام")} sub={t("With your mobile number and an SMS code; no password.", "با شماره‌ی موبایل و کد پیامکی؛ بدون رمز.")} />
       <div className="lg-card">
 
       {needsName ? (
         <form onSubmit={saveName} className="sp-form">
           <p className="lg-sent">
-            {pending ? "شماره‌تان تأیید شد. " : ""}برای تکمیل ثبت‌نام، نام و نام خانوادگی‌تان را بنویسید.
+            {pending ? t("Your number is confirmed. ", "شماره‌تان تأیید شد. ") : ""}{t("To finish signing up, enter your first and last name.", "برای تکمیل ثبت‌نام، نام و نام خانوادگی‌تان را بنویسید.")}
           </p>
           <div className="lg-names">
             <label>
-              <span>نام</span>
+              <span>{t("First name", "نام")}</span>
               <input value={first} onChange={(e) => setFirst(e.target.value)} autoComplete="given-name" maxLength={40} minLength={2} required autoFocus />
             </label>
             <label>
-              <span>نام خانوادگی</span>
+              <span>{t("Last name", "نام خانوادگی")}</span>
               <input value={last} onChange={(e) => setLast(e.target.value)} autoComplete="family-name" maxLength={40} minLength={2} required />
             </label>
           </div>
           <button className="s4-btn main" disabled={busy || !nameOk}>
-            {busy ? "در حال ذخیره…" : "تکمیل ثبت‌نام"}
+            {busy ? t("Saving…", "در حال ذخیره…") : t("Finish signing up", "تکمیل ثبت‌نام")}
           </button>
         </form>
       ) : step === "phone" ? (
         <form onSubmit={sendCode} className="sp-form">
           <label>
-            <span>شماره موبایل</span>
+            <span>{t("Mobile number", "شماره موبایل")}</span>
             <input
               className="ltr"
               inputMode="tel"
@@ -132,26 +134,26 @@ export function Login() {
             />
           </label>
           <button className="s4-btn main" disabled={busy}>
-            {busy ? "در حال ارسال…" : "دریافت کد"}
+            {busy ? t("Sending…", "در حال ارسال…") : t("Get the code", "دریافت کد")}
           </button>
         </form>
       ) : (
         <form onSubmit={verify} className="sp-form">
           <p className="lg-sent">
-            کد به <span className="ltr">{phone}</span> فرستاده شد.{" "}
+            {t("We sent a code to", "کد به")} <span className="ltr">{phone}</span>{t(".", " فرستاده شد.")}{" "}
             <button type="button" className="lg-link" onClick={() => setStep("phone")}>
-              تغییر شماره
+              {t("Change number", "تغییر شماره")}
             </button>
           </p>
 
           {devCode && (
             <div className="sp-off">
-              حالت توسعه: کد ورود <strong className="ltr">{devCode}</strong> است (در ترمینال API هم چاپ شده).
+              {t("Development mode: the code is", "حالت توسعه: کد ورود")} <strong className="ltr">{devCode}</strong>{t(" (also printed in the API terminal).", " است (در ترمینال API هم چاپ شده).")}
             </div>
           )}
 
           <label>
-            <span>کد ورود</span>
+            <span>{t("Login code", "کد ورود")}</span>
             <input
               className="ltr code-input"
               inputMode="numeric"
@@ -164,10 +166,10 @@ export function Login() {
             />
           </label>
           <button className="s4-btn main" disabled={busy}>
-            {busy ? "در حال بررسی…" : "ورود"}
+            {busy ? t("Checking…", "در حال بررسی…") : t("Sign in", "ورود")}
           </button>
           <button type="button" className="s4-btn ghost" disabled={busy || resendIn > 0} onClick={() => sendCode()}>
-            {resendIn > 0 ? `ارسال دوباره تا ${resendIn} ثانیه` : "ارسال دوباره‌ی کد"}
+            {resendIn > 0 ? t(`Send again in ${num(resendIn)} s`, `ارسال دوباره تا ${num(resendIn)} ثانیه`) : t("Send the code again", "ارسال دوباره‌ی کد")}
           </button>
         </form>
       )}

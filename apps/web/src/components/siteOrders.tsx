@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError, api, type SiteOrderLine, type SiteOrderStatus, type SiteOrderSummary, type SiteOrderTier } from "../api";
 import { DEPOSIT_PERCENT, PACKAGES, RUSH } from "../packages";
 import { useAuth } from "../auth";
-import { formatDate } from "../format";
+import { useLang } from "../site4site/lang";
 
 export const SITE_ORDER_STATUS: Record<SiteOrderStatus, { label: string; tone: "ok" | "wait" | "fail" | "new" }> = {
   NEW: { label: "تأیید اولیه", tone: "wait" },
@@ -17,15 +17,31 @@ export const SITE_ORDER_STATUS: Record<SiteOrderStatus, { label: string; tone: "
   REFUNDED: { label: "بیعانه برگشت داده شد", tone: "fail" },
 };
 
+/** The statuses in English, for the English site. */
+export const SITE_ORDER_STATUS_EN: Record<SiteOrderStatus, string> = {
+  NEW: "First confirmation",
+  CONFIRMED: "Confirmed",
+  BUILDING: "Building",
+  PREVIEW: "Ready for review",
+  DELIVERED: "Delivered",
+  CANCELED: "Canceled",
+  REFUNDED: "Deposit refunded",
+};
+
 /** A status's label and tone; an unknown value (an old name in a stored history) shows as itself. */
 const statusOf = (status: string) => SITE_ORDER_STATUS[status as SiteOrderStatus] ?? { label: status, tone: "wait" as const };
 
-export function StatusPill({ status }: { status: SiteOrderStatus }) {
-  const s = statusOf(status);
-  return <span className={`status-pill so-${s.tone}`}>{s.label}</span>;
+/** A status's name in the page's language. */
+export function useStatusName() {
+  const { t } = useLang();
+  return (status: string) => t(SITE_ORDER_STATUS_EN[status as SiteOrderStatus] ?? status, statusOf(status).label);
 }
 
-const time = (at: string) => new Date(at).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+export function StatusPill({ status }: { status: SiteOrderStatus }) {
+  const s = statusOf(status);
+  const name = useStatusName();
+  return <span className={`status-pill so-${s.tone}`}>{name(status)}</span>;
+}
 
 /** The order's conversation: messages from both sides and the status changes, oldest first, with a box to write. */
 export function OrderThread({
@@ -46,6 +62,9 @@ export function OrderThread({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
+  const { t, date, fa } = useLang();
+  const name = useStatusName();
+  const time = (at: string) => new Date(at).toLocaleTimeString(fa ? "fa-IR" : "en-US", { hour: "2-digit", minute: "2-digit" });
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
   }, [lines.length]);
@@ -59,7 +78,7 @@ export function OrderThread({
       await onSend(text.trim());
       setText("");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "پیام فرستاده نشد");
+      setError(err instanceof ApiError ? err.message : t("The message was not sent", "پیام فرستاده نشد"));
     } finally {
       setBusy(false);
     }
@@ -68,18 +87,18 @@ export function OrderThread({
   return (
     <div className="so-thread">
       <div className="so-lines">
-        {lines.length === 0 && <p className="muted small center">هنوز پیامی نیست.</p>}
+        {lines.length === 0 && <p className="muted small center">{t("No messages yet.", "هنوز پیامی نیست.")}</p>}
         {lines.map((l, i) =>
           l.from === "system" ? (
             <p key={i} className="so-sys">
-              وضعیت: {l.status ? statusOf(l.status).label : "—"} · {formatDate(l.at)}
+              {t("Status", "وضعیت")}: {l.status ? name(l.status) : "—"} · {date(l.at)}
             </p>
           ) : (
             <div key={i} className={`so-msg ${l.from === me ? "mine" : ""}`}>
-              <b>{l.from === "admin" ? "پشتیبانی site4site" : me === "admin" ? "مشتری" : "شما"}</b>
-              <p>{l.text}</p>
+              <b>{l.from === "admin" ? t("site4site support", "پشتیبانی site4site") : me === "admin" ? t("Customer", "مشتری") : t("You", "شما")}</b>
+              <p dir="auto">{l.text}</p>
               <small>
-                {formatDate(l.at)} · {time(l.at)}
+                {date(l.at)} · {time(l.at)}
               </small>
             </div>
           ),
@@ -90,9 +109,9 @@ export function OrderThread({
         <p className="so-closed muted small center">{closed}</p>
       ) : (
         <form className="so-write" onSubmit={submit}>
-          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} minLength={minLength} maxLength={2000} placeholder="پیامتان را بنویسید…" aria-label="پیام" />
+          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} minLength={minLength} maxLength={2000} placeholder={t("Write your message…", "پیامتان را بنویسید…")} aria-label={t("Message", "پیام")} />
           <button className="btn" disabled={busy || text.trim().length < minLength}>
-            {busy ? "…" : "فرستادن"}
+            {busy ? "…" : t("Send", "فرستادن")}
           </button>
         </form>
       )}

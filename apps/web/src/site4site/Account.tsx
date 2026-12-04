@@ -10,36 +10,37 @@ import { Badge, markSeen, noteTotal, refreshNotes, useNotes } from "../notify";
 import { Link, NavLink, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError, api, type SiteOrder, type SiteOrderStatus, type SiteOrderSummary, type SupportInfo, type TicketSummary } from "../api";
 import { useAuth } from "../auth";
-import { OrderThread, SITE_ORDER_STATUS, StatusPill } from "../components/siteOrders";
+import { OrderThread, StatusPill, useStatusName } from "../components/siteOrders";
 import { TicketPill } from "../components/tickets";
-import { formatDate } from "../format";
 import { packageLabel } from "../packages";
 import { PageHead, UnitPage } from "./Shell";
 import { Desk } from "./Support";
 import "./pages.css";
 
-const fa = (n: number) => n.toLocaleString("fa-IR");
+import { useLang } from "./lang";
 
 type Section = "home" | "orders" | "tickets" | "profile";
 
-const MENU: { key: Section; to: string; label: string; d: string }[] = [
-  { key: "home", to: "/account", label: "داشبورد", d: "M3 11l9-7 9 7 M5 10v10h14V10 M10 20v-6h4v6" },
-  { key: "orders", to: "/account/orders", label: "سفارش‌های من", d: "M4 6h16v12H4z M4 10h16 M8 14h4" },
-  { key: "tickets", to: "/account/tickets", label: "تیکت‌های من", d: "M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z M14 5v14" },
-  { key: "profile", to: "/account/profile", label: "اطلاعات من", d: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0" },
+const MENU: { key: Section; to: string; label: string; en: string; d: string }[] = [
+  { key: "home", to: "/account", label: "داشبورد", en: "Dashboard", d: "M3 11l9-7 9 7 M5 10v10h14V10 M10 20v-6h4v6" },
+  { key: "orders", to: "/account/orders", label: "سفارش‌های من", en: "My orders", d: "M4 6h16v12H4z M4 10h16 M8 14h4" },
+  { key: "tickets", to: "/account/tickets", label: "تیکت‌های من", en: "My tickets", d: "M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z M14 5v14" },
+  { key: "profile", to: "/account/profile", label: "اطلاعات من", en: "My details", d: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0" },
 ];
 
-const TITLE: Record<Section, string> = { home: "داشبورد", orders: "سفارش‌های من", tickets: "تیکت‌های من", profile: "اطلاعات من" };
+const TITLE: Record<Section, [string, string]> = { home: ["Dashboard", "داشبورد"], orders: ["My orders", "سفارش‌های من"], tickets: ["My tickets", "تیکت‌های من"], profile: ["My details", "اطلاعات من"] };
 
 export function Account({ section }: { section: Section }) {
+  const lang = useLang();
+  const { t: tr, num: fa, date } = lang;
   const { user, loading, logout } = useAuth();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const notes = useNotes();
   const menuCount: Partial<Record<Section, number>> = { orders: notes?.orders ?? 0, tickets: notes?.tickets ?? 0 };
   useEffect(() => {
-    document.title = `${TITLE[section]} | site4site`;
-  }, [section]);
+    document.title = `${tr(...TITLE[section])} | site4site`;
+  }, [section, tr]);
 
   if (loading) return <UnitPage>{null}</UnitPage>;
   if (!user) return <Navigate to="/login" replace state={{ from: pathname + search }} />;
@@ -48,15 +49,15 @@ export function Account({ section }: { section: Section }) {
 
   return (
     <UnitPage>
-      <PageHead plate="واحد شما" title={user.name ? `سلام، ${user.name.trim().split(/\s+/)[0]}` : "داشبورد"} sub="سفارش‌ها، تیکت‌ها و اطلاعات شما، همه در یک جا." />
+      <PageHead plate={tr("Your unit", "واحد شما")} title={user.name ? tr(`Hi, ${user.name.trim().split(/\s+/)[0]}`, `سلام، ${user.name.trim().split(/\s+/)[0]}`) : tr("Dashboard", "داشبورد")} sub={tr("Your orders, tickets and details, all in one place.", "سفارش‌ها، تیکت‌ها و اطلاعات شما، همه در یک جا.")} />
       <div className="ac-layout">
-        <nav className="ac-menu" aria-label="داشبورد">
+        <nav className="ac-menu" aria-label={tr("Dashboard", "داشبورد")}>
           <div className="ac-me">
             <span className="ac-av" aria-hidden="true">
               {(user.name?.trim() || "؟").charAt(0)}
             </span>
             <div>
-              <b>{user.name?.trim() || "کاربر site4site"}</b>
+              <b>{user.name?.trim() || tr("site4site user", "کاربر site4site")}</b>
               <small className="ltr">{user.phone}</small>
             </div>
           </div>
@@ -65,7 +66,7 @@ export function Account({ section }: { section: Section }) {
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d={m.d} />
               </svg>
-              {m.label}
+              {tr(m.en, m.label)}
               <Badge n={menuCount[m.key] ?? 0} />
             </NavLink>
           ))}
@@ -75,7 +76,7 @@ export function Account({ section }: { section: Section }) {
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4" />
               </svg>
-              پنل مدیریت
+              {tr("Admin panel", "پنل مدیریت")}
               <Badge n={notes?.admin ? noteTotal({ ...notes, orders: 0, tickets: 0, replies: [] }) : 0} />
             </Link>
           )}
@@ -89,7 +90,7 @@ export function Account({ section }: { section: Section }) {
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M10 4H5v16h5 M14 8l4 4-4 4 M8 12h10" />
             </svg>
-            خروج
+            {tr("Sign out", "خروج")}
           </button>
         </nav>
         <section className="ac-body">
@@ -122,12 +123,14 @@ function Glyph({ d }: { d: string }) {
 
 /** Answers from the team to the reader's comments on templates and blog posts, until one is opened. */
 function Replies() {
+  const lang = useLang();
+  const { t: tr, num: fa, date } = lang;
   const replies = useNotes()?.replies ?? [];
   if (replies.length === 0) return null;
   return (
-    <section className="ac-replies" aria-label="پاسخ به نظرهای شما">
+    <section className="ac-replies" aria-label={tr("Answers to your comments", "پاسخ به نظرهای شما")}>
       <h2 className="ac-h">
-        پاسخ به نظرهای شما <Badge n={replies.length} />
+        {tr("Answers to your comments", "پاسخ به نظرهای شما")} <Badge n={replies.length} />
       </h2>
       <ul>
         {replies.map((r) => (
@@ -140,13 +143,13 @@ function Replies() {
                 <b>{r.title}</b>
                 <small>«{r.text}»</small>
               </span>
-              <em>دیدن پاسخ ←</em>
+              <em>{tr("See the answer →", "دیدن پاسخ ←")}</em>
             </Link>
           </li>
         ))}
       </ul>
       <button type="button" className="ac-replies-x" onClick={() => markSeen("replies")}>
-        همه را دیدم
+        {tr("Mark all as seen", "همه را دیدم")}
       </button>
     </section>
   );
@@ -157,6 +160,9 @@ const STEPS: SiteOrderStatus[] = ["NEW", "CONFIRMED", "BUILDING", "PREVIEW", "DE
 
 /** Counters, the order in progress with its steps, the latest news from orders and tickets, and shortcuts. */
 function Summary({ admin }: { admin: boolean }) {
+  const statusName = useStatusName();
+  const lang = useLang();
+  const { t: tr, num: fa, date } = lang;
   const [orders, setOrders] = useState<SiteOrderSummary[] | null>(null);
   const [tickets, setTickets] = useState<TicketSummary[] | null>(null);
   useEffect(() => {
@@ -176,9 +182,9 @@ function Summary({ admin }: { admin: boolean }) {
     .slice(0, 6);
 
   const stats = [
-    { to: "/account/orders", n: live.length, label: "سفارش در جریان", hint: "سفارش‌ها", tone: "amber", d: ICON.order },
-    { to: "/account/tickets", n: openTickets, label: "تیکت باز", hint: "تیکت‌ها", tone: "teal", d: ICON.ticket },
-    { to: orders.some((o) => o.unreadByUser) ? "/account/orders" : news ? "/account/tickets" : "/account", n: news, label: "پیام تازه", hint: news ? "خواندن" : "خبری نیست", tone: "pink", d: ICON.news },
+    { to: "/account/orders", n: live.length, label: tr("Orders in progress", "سفارش در جریان"), hint: tr("Orders", "سفارش‌ها"), tone: "amber", d: ICON.order },
+    { to: "/account/tickets", n: openTickets, label: tr("Open tickets", "تیکت باز"), hint: tr("Tickets", "تیکت‌ها"), tone: "teal", d: ICON.ticket },
+    { to: orders.some((o) => o.unreadByUser) ? "/account/orders" : news ? "/account/tickets" : "/account", n: news, label: tr("New messages", "پیام تازه"), hint: news ? tr("Read", "خواندن") : tr("Nothing new", "خبری نیست"), tone: "pink", d: ICON.news },
   ];
   const current = live[0];
   const step = current ? STEPS.indexOf(current.status) : -1;
@@ -193,7 +199,7 @@ function Summary({ admin }: { admin: boolean }) {
             </span>
             <b>{fa(s.n)}</b>
             <small>{s.label}</small>
-            <em>{s.hint} ←</em>
+            <em>{s.hint} {tr("→", "←")}</em>
           </Link>
         ))}
       </div>
@@ -202,16 +208,16 @@ function Summary({ admin }: { admin: boolean }) {
         <Link to={`/account/orders?open=${current.id}`} className="ac-track">
           <div className="ac-track-top">
             <div>
-              <small>سفارش در جریان</small>
+              <small>{tr("Order in progress", "سفارش در جریان")}</small>
               <b>{current.business || current.title}</b>
             </div>
             <span className="ltr">{current.code}</span>
           </div>
-          <ol className="ac-steps" aria-label="مرحله‌ی سفارش">
+          <ol className="ac-steps" aria-label={tr("Order steps", "مرحله‌ی سفارش")}>
             {STEPS.map((s, k) => (
               <li key={s} className={k < step ? "done" : k === step ? "now" : ""} aria-current={k === step ? "step" : undefined}>
                 <i />
-                <span>{SITE_ORDER_STATUS[s].label}</span>
+                <span>{statusName(s)}</span>
               </li>
             ))}
           </ol>
@@ -220,13 +226,13 @@ function Summary({ admin }: { admin: boolean }) {
 
       <Replies />
 
-      <h2 className="ac-h">آخرین اتفاق‌ها</h2>
+      <h2 className="ac-h">{tr("Latest activity", "آخرین اتفاق‌ها")}</h2>
       {feed.length === 0 ? (
         <div className="sp-empty">
-          <b>هنوز سفارش یا تیکتی ندارید</b>
-          <p>یک قالب را امتحان کنید و سفارش دهید؛ همه‌چیز این‌جا دیده می‌شود.</p>
+          <b>{tr("No orders or tickets yet", "هنوز سفارش یا تیکتی ندارید")}</b>
+          <p>{tr("Try a template and order it; you'll follow everything here.", "یک قالب را امتحان کنید و سفارش دهید؛ همه‌چیز این‌جا دیده می‌شود.")}</p>
           <Link to="/templates" className="s4-btn main">
-            دیدن قالب‌ها
+            {tr("See templates", "دیدن قالب‌ها")}
           </Link>
         </div>
       ) : (
@@ -240,10 +246,10 @@ function Summary({ admin }: { admin: boolean }) {
                 <span className="tx">
                   <b>
                     {f.title}
-                    {f.unread && <i className="ac-new">تازه</i>}
+                    {f.unread && <i className="ac-new">{tr("New", "تازه")}</i>}
                   </b>
                   <small>
-                    {f.kind === "order" ? "سفارش" : "تیکت"} · {formatDate(f.at)} · <span className="ltr">{f.code}</span>
+                    {f.kind === "order" ? tr("Order", "سفارش") : tr("Ticket", "تیکت")} · {date(f.at)} · <span className="ltr">{f.code}</span>
                   </small>
                 </span>
                 {f.pill}
@@ -253,29 +259,29 @@ function Summary({ admin }: { admin: boolean }) {
         </ul>
       )}
 
-      <h2 className="ac-h">میان‌برها</h2>
+      <h2 className="ac-h">{tr("Shortcuts", "میان‌برها")}</h2>
       <div className="ac-quick">
         <Link to="/templates" className="amber">
           <span className="ic">
             <Glyph d={ICON.templates} />
           </span>
-          <b>دیدن قالب‌ها</b>
-          <small>یک سایت تازه سفارش دهید</small>
+          <b>{tr("See templates", "دیدن قالب‌ها")}</b>
+          <small>{tr("Order a new site", "یک سایت تازه سفارش دهید")}</small>
         </Link>
         <Link to="/account/tickets" className="teal">
           <span className="ic">
             <Glyph d={ICON.plus} />
           </span>
-          <b>تیکت تازه</b>
-          <small>سؤال یا مشکل را بپرسید</small>
+          <b>{tr("New ticket", "تیکت تازه")}</b>
+          <small>{tr("Ask a question or report a problem", "سؤال یا مشکل را بپرسید")}</small>
         </Link>
         {admin && (
           <Link to="/admin" className="pink">
             <span className="ic">
               <Glyph d={ICON.shield} />
             </span>
-            <b>پنل مدیریت</b>
-            <small>سفارش‌ها، تیکت‌ها و کاربران</small>
+            <b>{tr("Admin panel", "پنل مدیریت")}</b>
+            <small>{tr("Orders, tickets and users", "سفارش‌ها، تیکت‌ها و کاربران")}</small>
           </Link>
         )}
       </div>
@@ -285,6 +291,8 @@ function Summary({ admin }: { admin: boolean }) {
 
 /** The customer's site orders and the thread with the team. */
 function Orders() {
+  const lang = useLang();
+  const { t: tr, num: fa, date } = lang;
   const [params, setParams] = useSearchParams();
   const openId = params.get("open");
   const [orders, setOrders] = useState<SiteOrderSummary[] | null>(null);
@@ -295,7 +303,7 @@ function Orders() {
     api.siteOrders
       .list()
       .then((r) => setOrders(r.orders))
-      .catch((e) => setError(e instanceof ApiError ? e.message : "خطا در بارگذاری"));
+      .catch((e) => setError(e instanceof ApiError ? e.message : tr("Could not load", "خطا در بارگذاری")));
   }, []);
   useEffect(load, [load]);
 
@@ -308,7 +316,7 @@ function Orders() {
         refreshNotes();
         setOrders((list) => list?.map((o) => (o.id === openId ? { ...o, unreadByUser: false } : o)) ?? list);
       })
-      .catch((e) => setError(e instanceof ApiError ? e.message : "سفارش پیدا نشد"));
+      .catch((e) => setError(e instanceof ApiError ? e.message : tr("Order not found", "سفارش پیدا نشد")));
   }, [openId]);
 
   if (error) return <p className="sp-error">{error}</p>;
@@ -316,10 +324,10 @@ function Orders() {
   if (orders.length === 0)
     return (
       <div className="sp-empty">
-        <b>هنوز سفارشی ثبت نکرده‌اید</b>
-        <p>یک قالب را باز کنید، به سلیقه‌ی خودتان تغییرش دهید و «ثبت سفارش» را بزنید.</p>
+        <b>{tr("You haven't ordered yet", "هنوز سفارشی ثبت نکرده‌اید")}</b>
+        <p>{tr("Open a template, make it your own and press “Place order”.", "یک قالب را باز کنید، به سلیقه‌ی خودتان تغییرش دهید و «ثبت سفارش» را بزنید.")}</p>
         <Link to="/templates" className="s4-btn main">
-          دیدن قالب‌ها
+          {tr("See templates", "دیدن قالب‌ها")}
         </Link>
       </div>
     );
@@ -334,12 +342,12 @@ function Orders() {
                 <button type="button" className={`sp-item ${o.id === openId ? "active" : ""}`} onClick={() => setParams({ open: o.id }, { replace: true })}>
                   <span className="top">
                     <b>{o.business || o.title}</b>
-                    {o.unreadByUser && <i className="so-dot" aria-label="پیام تازه" />}
+                    {o.unreadByUser && <i className="so-dot" aria-label={tr("New message", "پیام تازه")} />}
                   </span>
                   <span className="meta">
                     <StatusPill status={o.status} />
                     <small>
-                      {formatDate(o.createdAt)} · <span className="ltr">{o.code}</span>
+                      {date(o.createdAt)} · <span className="ltr">{o.code}</span>
                     </small>
                   </span>
                 </button>
@@ -349,16 +357,16 @@ function Orders() {
         </aside>
         <section className="sp-detail">
           {!open ? (
-            <p className="sp-hint center sp-pick">یک سفارش را انتخاب کنید تا جزئیات و گفتگویش این‌جا باز شود.</p>
+            <p className="sp-hint center sp-pick">{tr("Choose an order to open its details and conversation here.", "یک سفارش را انتخاب کنید تا جزئیات و گفتگویش این‌جا باز شود.")}</p>
           ) : (
             <div className="sp-ticket">
               <div className="sp-head">
                 <div>
                   <h3>{open.business || open.title}</h3>
                   <small>
-                    کد پیگیری <span className="ltr">{open.code}</span> · {formatDate(open.createdAt)}
+                    {tr("Tracking code", "کد پیگیری")} <span className="ltr">{open.code}</span> · {date(open.createdAt)}
                   </small>
-                  {open.tier && <small className="ac-tier">بسته: {packageLabel(open.tier, open.rush)}</small>}
+                  {open.tier && <small className="ac-tier">{tr("Package", "بسته")}: {packageLabel(open.tier, open.rush, lang)}</small>}
                 </div>
                 <StatusPill status={open.status} />
               </div>
@@ -367,7 +375,7 @@ function Orders() {
               <OrderThread lines={open.messages} me="customer" onSend={async (text) => setOpen((await api.siteOrders.send(open.id, text)).order)} />
               {open.resumeId && (
                 <Link to={`/resumes/${open.resumeId}`} className="s4-btn ghost sp-close">
-                  دیدن و ویرایش طرح
+                  {tr("See and edit the design", "دیدن و ویرایش طرح")}
                 </Link>
               )}
             </div>
@@ -380,6 +388,8 @@ function Orders() {
 
 /** The finished site before it is published: a link to see it, and the customer's answer (once). */
 function PreviewDecision({ order, onChange }: { order: SiteOrder; onChange: (o: SiteOrder) => void }) {
+  const lang = useLang();
+  const { t: tr, num: fa, date } = lang;
   const [asking, setAsking] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -392,7 +402,7 @@ function PreviewDecision({ order, onChange }: { order: SiteOrder; onChange: (o: 
       onChange((await api.siteOrders.decide(order.id, approve, approve ? undefined : reason.trim() || undefined)).order);
       setAsking(false);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "ثبت نشد");
+      setError(e instanceof ApiError ? e.message : tr("Not saved", "ثبت نشد"));
     } finally {
       setBusy(false);
     }
@@ -400,39 +410,39 @@ function PreviewDecision({ order, onChange }: { order: SiteOrder; onChange: (o: 
 
   return (
     <div className="ac-preview">
-      <b>سایت شما آماده است</b>
-      <p>سایت کامل را قبل از انتشار ببینید. اگر تأیید کنید، باقی مبلغ را می‌پردازید و سایت منتشر می‌شود؛ اگر نپسندید، بیعانه را برمی‌گردانیم.</p>
+      <b>{tr("Your site is ready", "سایت شما آماده است")}</b>
+      <p>{tr("See the whole site before it goes live. If you approve it, you pay the rest and it goes live; if you don't like it, we return your deposit.", "سایت کامل را قبل از انتشار ببینید. اگر تأیید کنید، باقی مبلغ را می‌پردازید و سایت منتشر می‌شود؛ اگر نپسندید، بیعانه را برمی‌گردانیم.")}</p>
       {order.previewUrl && (
         <a href={order.previewUrl} target="_blank" rel="noopener noreferrer" className="s4-btn main">
-          دیدن سایت آماده
+          {tr("See the finished site", "دیدن سایت آماده")}
         </a>
       )}
       {order.decision === "APPROVED" ? (
-        <p className="ac-decided ok">تأیید کردید. برای پرداخت باقی مبلغ و انتشار سایت با شما هماهنگ می‌کنیم.</p>
+        <p className="ac-decided ok">{tr("You approved it. We'll be in touch to arrange the rest of the payment and the launch.", "تأیید کردید. برای پرداخت باقی مبلغ و انتشار سایت با شما هماهنگ می‌کنیم.")}</p>
       ) : order.decision === "REJECTED" ? (
-        <p className="ac-decided no">درخواست بازگشت بیعانه ثبت شد. به‌زودی واریز می‌کنیم و خبر می‌دهیم.</p>
+        <p className="ac-decided no">{tr("Your refund request is in. We'll pay it back soon and let you know.", "درخواست بازگشت بیعانه ثبت شد. به‌زودی واریز می‌کنیم و خبر می‌دهیم.")}</p>
       ) : asking ? (
         <div className="ac-reject">
           <label>
-            <span>چه چیزی را نپسندیدید؟ (اختیاری)</span>
+            <span>{tr("What didn't you like? (optional)", "چه چیزی را نپسندیدید؟ (اختیاری)")}</span>
             <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} maxLength={1000} />
           </label>
           <div className="ac-decide">
             <button type="button" className="s4-btn ghost" disabled={busy} onClick={() => setAsking(false)}>
-              منصرف شدم
+              {tr("Never mind", "منصرف شدم")}
             </button>
             <button type="button" className="s4-btn warn" disabled={busy} onClick={() => void decide(false)}>
-              بیعانه را برگردانید
+              {tr("Refund my deposit", "بیعانه را برگردانید")}
             </button>
           </div>
         </div>
       ) : (
         <div className="ac-decide">
           <button type="button" className="s4-btn main" disabled={busy} onClick={() => void decide(true)}>
-            تأیید می‌کنم
+            {tr("I approve", "تأیید می‌کنم")}
           </button>
           <button type="button" className="s4-btn ghost" disabled={busy} onClick={() => setAsking(true)}>
-            نپسندیدم
+            {tr("I don't like it", "نپسندیدم")}
           </button>
         </div>
       )}
@@ -442,6 +452,8 @@ function PreviewDecision({ order, onChange }: { order: SiteOrder; onChange: (o: 
 }
 
 function Tickets() {
+  const lang = useLang();
+  const { t: tr, num: fa, date } = lang;
   const [info, setInfo] = useState<SupportInfo | null>(null);
   useEffect(() => {
     api.support.info().then(setInfo, () => setInfo({ ticketsEnabled: true, rules: { maxOpen: 3, minText: 10, maxText: 2000 } }));
@@ -450,7 +462,9 @@ function Tickets() {
   return (
     <>
       <p className="ac-lead">
-        شرایط ارسال تیکت را در <Link to="/support">صفحه‌ی پشتیبانی</Link> ببینید.
+        {tr("See the rules for tickets on the ", "شرایط ارسال تیکت را در ")}
+        <Link to="/support">{tr("support page", "صفحه‌ی پشتیبانی")}</Link>
+        {tr(".", " ببینید.")}
       </p>
       <Desk info={info} />
     </>
@@ -458,6 +472,8 @@ function Tickets() {
 }
 
 function Profile() {
+  const lang = useLang();
+  const { t: tr, num: fa, date } = lang;
   const { user, setUser } = useAuth();
   const [name, setName] = useState(user?.name ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
@@ -475,7 +491,7 @@ function Profile() {
       setUser(r.user);
       setDone(true);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "ذخیره نشد");
+      setError(err instanceof ApiError ? err.message : tr("Not saved", "ذخیره نشد"));
     } finally {
       setBusy(false);
     }
@@ -484,22 +500,22 @@ function Profile() {
   return (
     <form className="sp-form ac-profile" onSubmit={save}>
       <label>
-        <span>نام و نام خانوادگی</span>
+        <span>{tr("First and last name", "نام و نام خانوادگی")}</span>
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" required minLength={5} />
       </label>
       <label>
-        <span>شماره‌ی موبایل</span>
+        <span>{tr("Mobile number", "شماره‌ی موبایل")}</span>
         <input value={user?.phone ?? ""} readOnly dir="ltr" className="ac-readonly" />
-        <small>با این شماره وارد می‌شوید و پیامک‌ها به آن می‌آید.</small>
+        <small>{tr("You sign in with this number, and text messages come to it.", "با این شماره وارد می‌شوید و پیامک‌ها به آن می‌آید.")}</small>
       </label>
       <label>
-        <span>ایمیل (اختیاری)</span>
+        <span>{tr("Email (optional)", "ایمیل (اختیاری)")}</span>
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={120} dir="ltr" autoComplete="email" placeholder="name@example.com" />
       </label>
       {error && <p className="sp-error">{error}</p>}
-      {done && <p className="ac-done">ذخیره شد.</p>}
+      {done && <p className="ac-done">{tr("Saved.", "ذخیره شد.")}</p>}
       <button className="s4-btn main" disabled={busy}>
-        {busy ? "در حال ذخیره…" : "ذخیره"}
+        {busy ? tr("Saving…", "در حال ذخیره…") : tr("Save", "ذخیره")}
       </button>
     </form>
   );

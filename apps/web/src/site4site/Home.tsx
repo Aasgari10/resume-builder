@@ -9,11 +9,11 @@ import deskArt from "./art/building-desk-floors.svg?raw";
 import groundArt from "./art/ground.svg?raw";
 import roofArt from "./art/roof-desk.svg?raw";
 import phoneArt from "./art/building-phone.svg?raw";
-import { Icon, UNITS, unitByKey, type UnitKey } from "./units";
+import { Icon, UNITS, unitByKey, unitName, type UnitKey } from "./units";
+import { LangButton, useLang, usePageLang, type T } from "./lang";
 import "./site4site.css";
 import "./home.css";
 
-const fa = (n: number) => n.toLocaleString("fa-IR");
 /** The wide street scene needs a wide window; squarer ones (tablets in landscape) get the tall building. */
 const WIDE = "(min-width: 1000px) and (min-aspect-ratio: 7/5)";
 /** How long the light shows before the unit opens. */
@@ -88,57 +88,78 @@ function useUnits(root: React.RefObject<HTMLDivElement | null>) {
 
 /** Links to every unit for keyboards and screen readers; they show when focused. */
 function SkipLinks() {
+  const { t } = useLang();
   return (
-    <nav className="s4-skip" aria-label="واحدهای ساختمان">
+    <nav className="s4-skip" aria-label={t("Units of the building", "واحدهای ساختمان")}>
       {UNITS.map((u) => (
         <Link key={u.key} to={u.path}>
-          {u.label}
+          {unitName(u, t)}
         </Link>
       ))}
-      <Link to="/login">ورود / ثبت‌نام</Link>
+      <Link to="/login">{t("Sign in", "ورود / ثبت‌نام")}</Link>
     </nav>
   );
 }
 
 export function Home() {
   const wide = useWide();
+  const { t } = useLang();
+  usePageLang();
   useEffect(() => {
-    document.title = "site4site | سایت آماده با پنل مدیریت";
-  }, []);
-  return wide ? <DeskHome /> : <PhoneHome />;
+    document.title = `site4site | ${t("Ready-made websites with a management panel", "سایت آماده با پنل مدیریت")}`;
+  }, [t]);
+  return (
+    <>
+      {wide ? <DeskHome /> : <PhoneHome />}
+      <LangButton className="s4-lang s4-lang-float" />
+    </>
+  );
 }
+
+/** The window labels drawn in the phone picture, in English. */
+const ART_EN: [string, string][] = [
+  ["پشتیبانی", "Support"],
+  ["تماس با ما", "Contact"],
+  ["درباره‌ی ما", "About"],
+  ["تعرفه‌ها", "Pricing"],
+  ["بلاگ", "Blog"],
+  ["قالب‌ها", "Templates"],
+  ["ورود", "Sign in"],
+];
+const artIn = (svg: string, fa: boolean) => (fa ? svg : ART_EN.reduce((out, [p, e]) => out.split(`>${p}<`).join(`>${e}<`), svg));
 
 function PhoneHome() {
   const root = useRef<HTMLDivElement>(null);
+  const { t, fa } = useLang();
   useUnits(root);
   return (
     <div className="s4 s4-home-phone" dir="rtl">
-      <h1 className="s4-sr">site4site؛ سایت آماده با پنل مدیریت برای کسب‌وکار شما</h1>
+      <h1 className="s4-sr">{t("site4site: ready-made websites with a management panel for your business", "site4site؛ سایت آماده با پنل مدیریت برای کسب‌وکار شما")}</h1>
       <SkipLinks />
       <div className="s4-art-wrap">
-        <div ref={root} className="s4-art" dangerouslySetInnerHTML={{ __html: phoneArt }} />
+        <div ref={root} className="s4-art" dangerouslySetInnerHTML={{ __html: artIn(phoneArt, fa) }} />
         {/* the entrance door of the drawing (its plate says ورود) */}
-        <Link to="/login" className="s4-door" aria-label="ورود / ثبت‌نام" />
+        <Link to="/login" className="s4-door" aria-label={t("Sign in", "ورود / ثبت‌نام")} />
       </div>
     </div>
   );
 }
 
-const SLIDES = [
+const SLIDES = (t: T, num: (n: number) => string) => [
   {
-    kicker: "سایتی برای ساختن سایت شما",
-    title: ["سایت کسب‌وکارت را\n", "در چند روز", " تحویل بگیر"],
-    line: "قالب را انتخاب کن، بقیه با ما؛ با پنل مدیریت فارسی.",
+    kicker: t("A site for building your site", "سایتی برای ساختن سایت شما"),
+    title: t("Get your business site\n|in a few days|", "سایت کسب‌وکارت را\n|در چند روز| تحویل بگیر").split("|"),
+    line: t("Pick a template and leave the rest to us.", "قالب را انتخاب کن، بقیه با ما؛ با پنل مدیریت فارسی."),
   },
   {
-    kicker: "اول امتحان کن، بعد سفارش بده",
-    title: ["هر قالب را با پنلش\n", "قبل از خرید", " امتحان کن"],
-    line: "محصول بگذار، سفارش و نوبت ببین؛ پسندیدی، سفارش بده.",
+    kicker: t("Try it first, then order", "اول امتحان کن، بعد سفارش بده"),
+    title: t("Try every template with its panel\n|before you buy|", "هر قالب را با پنلش\n|قبل از خرید| امتحان کن").split("|"),
+    line: t("Add products, see orders and bookings; like it? Order it.", "محصول بگذار، سفارش و نوبت ببین؛ پسندیدی، سفارش بده."),
   },
   {
-    kicker: `${fa(SITE_TEMPLATES.length)} قالب آماده`,
-    title: ["از ", "فروشگاه اینترنتی", " بگیر\nتا سامانه‌ی رزرو آنلاین"],
-    line: "کافه، آرایشگاه، کتاب‌فروشی، اتاق فرار، مطب و…",
+    kicker: t(`${num(SITE_TEMPLATES.length)} ready-made templates`, `${num(SITE_TEMPLATES.length)} قالب آماده`),
+    title: t("From an |online shop|\nto online booking", "از |فروشگاه اینترنتی| بگیر\nتا سامانه‌ی رزرو آنلاین").split("|"),
+    line: t("Cafés, salons, bookshops, escape rooms, clinics and more", "کافه، آرایشگاه، کتاب‌فروشی، اتاق فرار، مطب و…"),
   },
 ];
 
@@ -213,7 +234,7 @@ const part = (svg: string, viewBox: string, fill = false) =>
   svg.replace(/viewBox="[^"]*"/, `viewBox="${viewBox}" preserveAspectRatio="${fill ? "none" : "xMidYMax meet"}"`);
 
 /** The entrance built into the wall: a flat stone surround (no canopy), the brass plate, two wall lamps and a double door. */
-function EntryDoor() {
+function EntryDoor({ label }: { label: string }) {
   return (
     <svg viewBox="0 52 290 346" preserveAspectRatio="none" aria-hidden="true">
       <circle cx="14" cy="168" r="34" fill="#FFD99A" opacity=".16" />
@@ -223,7 +244,7 @@ function EntryDoor() {
       <rect x="44" y="68" width="202" height="330" fill="#1e1a30" />
       <rect x="98" y="80" width="94" height="32" rx="5" fill="#1a1530" stroke="#F4BE6A" strokeWidth="1.6" />
       <text x="145" y="102" textAnchor="middle" fontSize="18" fontWeight="700" fill="#F4BE6A">
-        ورود
+        {label}
       </text>
       {[58, 147].map((x) => (
         <g key={x}>
@@ -290,7 +311,7 @@ function DeskHome() {
 
   useEffect(() => {
     if (reduced()) return;
-    const t = window.setInterval(() => setSlide((s) => (s + 1) % SLIDES.length), 7000);
+    const t = window.setInterval(() => setSlide((s) => (s + 1) % 3), 7000);
     return () => window.clearInterval(t);
   }, []);
 
@@ -303,7 +324,9 @@ function DeskHome() {
     window.setTimeout(() => navigate("/login"), reduced() ? 0 : 350);
   };
 
-  const s = SLIDES[slide]!;
+  const { t, num, dir, lang } = useLang();
+  const fa = num;
+  const s = SLIDES(t, num)[slide]!;
   const card = (key: UnitKey) => {
     const u = unitByKey(key);
     const state = pressed === key ? "on" : key === "support" ? "live" : "";
@@ -312,7 +335,7 @@ function DeskHome() {
 
   return (
     <div className="s4 s4-home-desk" dir="rtl" style={{ "--k": k, "--w": `${w}px`, "--off": "0px" } as CSSProperties}>
-      <h1 className="s4-sr">site4site؛ سایت آماده با پنل مدیریت برای کسب‌وکار شما</h1>
+      <h1 className="s4-sr">{t("site4site: ready-made websites with a management panel for your business", "site4site؛ سایت آماده با پنل مدیریت برای کسب‌وکار شما")}</h1>
       <SkipLinks />
       <div className="s4-stage">
         {stars(w).map(([top, left], i) => (
@@ -335,8 +358,8 @@ function DeskHome() {
         </span>
         <div ref={root} className="s4-bld" dangerouslySetInnerHTML={{ __html: deskArt }} />
         <div className="s4-entry">
-          <Link to="/login" className="s4-entry-door" aria-label="ورود / ثبت‌نام">
-            <EntryDoor />
+          <Link to="/login" className="s4-entry-door" aria-label={t("Sign in", "ورود / ثبت‌نام")}>
+            <EntryDoor label={t("Enter", "ورود")} />
           </Link>
           {/* one tall window of the engine room, holding what both ground-floor windows held */}
           <div className="s4-entry-glass" aria-hidden="true">
@@ -347,23 +370,23 @@ function DeskHome() {
         {/* the programmer and the neon sign together on the wall's cornice */}
         <div className="s4-roof" aria-hidden="true" dangerouslySetInnerHTML={{ __html: roofArt }} />
 
-        <div className="s4-say" aria-live="polite">
+        <div className="s4-say" aria-live="polite" dir={dir} lang={lang}>
           <small>{s.kicker}</small>
           <p className="s4-sr">{s.title.join("").replace("\n", " ")}</p>
           <p ref={title} className="s4-say-title" aria-hidden="true">
             <Typed key={slide} parts={s.title} />
           </p>
           <p className="s4-say-line">{s.line}</p>
-          <div className="s4-say-dots" role="tablist" aria-label="جمله‌ها">
-            {SLIDES.map((_, i) => (
-              <button key={i} type="button" role="tab" aria-selected={i === slide} aria-label={`جمله‌ی ${fa(i + 1)}`} onClick={() => setSlide(i)} />
+          <div className="s4-say-dots" role="tablist" aria-label={t("Lines", "جمله‌ها")}>
+            {[0, 1, 2].map((i) => (
+              <button key={i} type="button" role="tab" aria-selected={i === slide} aria-label={t(`Line ${fa(i + 1)}`, `جمله‌ی ${fa(i + 1)}`)} onClick={() => setSlide(i)} />
             ))}
           </div>
         </div>
 
         <div className="s4-gate">
           <span className="s4-lamp" aria-hidden="true" />
-          <div className="s4-ip" role="group" aria-label="آیفون ساختمان">
+          <div className="s4-ip" role="group" aria-label={t("The building's intercom", "آیفون ساختمان")} lang={lang}>
             <span className="screw s1" />
             <span className="screw s2" />
             <span className="screw s3" />
@@ -389,8 +412,8 @@ function DeskHome() {
                       <svg viewBox="-12 -12 24 24" aria-hidden="true">
                         <path d={A.u.icon} />
                       </svg>
-                      {A.u.label}
-                      <small>{A.u.plate.replace("واحد ", "")}</small>
+                      {unitName(A.u, t)}
+                      <small>{fa(A.u.no)}</small>
                     </span>
                   </button>
                   <span className={`key ${A.state}`} aria-hidden="true">
@@ -412,8 +435,8 @@ function DeskHome() {
                       <svg viewBox="-12 -12 24 24" aria-hidden="true">
                         <path d={B.u.icon} />
                       </svg>
-                      {B.u.label}
-                      <small>{B.u.plate.replace("واحد ", "")}</small>
+                      {unitName(B.u, t)}
+                      <small>{fa(B.u.no)}</small>
                     </span>
                   </button>
                 </div>
@@ -423,7 +446,7 @@ function DeskHome() {
               <button type="button" className={`slot acc ${pressed === "login" ? "on" : ""}`} onClick={() => enter("login")}>
                 <span className="card">
                   <Icon name="login" />
-                  ورود
+                  {t("Sign in", "ورود")}
                 </span>
               </button>
               <span className="key acc" aria-hidden="true">
@@ -435,7 +458,7 @@ function DeskHome() {
               <button type="button" className={`slot acc ${pressed === "register" ? "on" : ""}`} onClick={() => enter("register")}>
                 <span className="card">
                   <Icon name="register" />
-                  ثبت‌نام
+                  {t("Sign up", "ثبت‌نام")}
                 </span>
               </button>
             </div>

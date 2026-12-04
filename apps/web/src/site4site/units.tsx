@@ -1,13 +1,18 @@
 // The building's units: every public page of site4site is a unit with an address, an icon and a
 // number (floor + unit) shown on its brass plate. The home page, the menu and the footer read this list.
 
+import type { T } from "./lang";
+
 export type UnitKey = "templates" | "pricing" | "about" | "blog" | "support" | "contact";
 
 export type Unit = {
   key: UnitKey;
+  /** Persian and English names. */
   label: string;
+  en: string;
   path: string;
-  plate: string;
+  /** The unit number on its brass plate. */
+  no: number;
   floor: 1 | 2 | 3;
   icon: string;
 };
@@ -64,11 +69,11 @@ export const CONTACT = {
 export const TRUST_BADGES: { label: string; img: string; href: string }[] = [];
 
 /** The ways to reach us that are filled in, in this order; empty ones are left out. */
-export const REACH: { key: "phone" | "whatsapp" | "telegram" | "instagram"; icon: IconName; label: string; value: string; href: string; out?: boolean }[] = [
-  CONTACT.phone && { key: "phone" as const, icon: "contact" as IconName, label: "تلفن", value: CONTACT.phone, href: `tel:+98${CONTACT.phone.replace(/^0/, "")}` },
-  CONTACT.phone && { key: "whatsapp" as const, icon: "whatsapp" as IconName, label: "واتس‌اپ", value: CONTACT.phone, href: `https://wa.me/98${CONTACT.phone.replace(/^0/, "")}`, out: true },
-  CONTACT.telegram && { key: "telegram" as const, icon: "telegram" as IconName, label: "تلگرام", value: `@${CONTACT.telegram}`, href: `https://t.me/${CONTACT.telegram}`, out: true },
-  CONTACT.instagram && { key: "instagram" as const, icon: "instagram" as IconName, label: "اینستاگرام", value: CONTACT.instagram, href: `https://instagram.com/${CONTACT.instagram}`, out: true },
+export const REACH: { key: "phone" | "whatsapp" | "telegram" | "instagram"; icon: IconName; label: string; en: string; value: string; href: string; out?: boolean }[] = [
+  CONTACT.phone && { key: "phone" as const, icon: "contact" as IconName, label: "تلفن", en: "Phone", value: CONTACT.phone, href: `tel:+98${CONTACT.phone.replace(/^0/, "")}` },
+  CONTACT.phone && { key: "whatsapp" as const, icon: "whatsapp" as IconName, label: "واتس‌اپ", en: "WhatsApp", value: CONTACT.phone, href: `https://wa.me/98${CONTACT.phone.replace(/^0/, "")}`, out: true },
+  CONTACT.telegram && { key: "telegram" as const, icon: "telegram" as IconName, label: "تلگرام", en: "Telegram", value: `@${CONTACT.telegram}`, href: `https://t.me/${CONTACT.telegram}`, out: true },
+  CONTACT.instagram && { key: "instagram" as const, icon: "instagram" as IconName, label: "اینستاگرام", en: "Instagram", value: CONTACT.instagram, href: `https://instagram.com/${CONTACT.instagram}`, out: true },
 ].filter(Boolean) as never;
 
 /** Menu order: what a visitor looks for first comes first. */
@@ -76,51 +81,62 @@ export const UNITS: readonly Unit[] = [
   {
     key: "templates",
     label: "قالب‌ها",
+    en: "Templates",
     path: "/templates",
-    plate: "واحد ۱۲",
+    no: 12,
     floor: 1,
     icon: ICON.templates,
   },
   {
     key: "pricing",
     label: "تعرفه‌ها",
+    en: "Pricing",
     path: "/pricing",
-    plate: "واحد ۲۲",
+    no: 22,
     floor: 2,
     icon: ICON.pricing,
   },
   {
     key: "about",
     label: "درباره‌ی ما",
+    en: "About",
     path: "/about",
-    plate: "واحد ۲۱",
+    no: 21,
     floor: 2,
     icon: ICON.about,
   },
   {
     key: "blog",
     label: "بلاگ",
+    en: "Blog",
     path: "/blog",
-    plate: "واحد ۱۱",
+    no: 11,
     floor: 1,
     icon: ICON.blog,
   },
   {
     key: "support",
     label: "پشتیبانی",
+    en: "Support",
     path: "/support",
-    plate: "واحد ۳۱",
+    no: 31,
     floor: 3,
     icon: ICON.support,
   },
   {
     key: "contact",
     label: "تماس با ما",
+    en: "Contact",
     path: "/contact",
-    plate: "واحد ۳۲",
+    no: 32,
     floor: 3,
     icon: ICON.contact,
   },
 ];
 
 export const unitByKey = (key: UnitKey): Unit => UNITS.find((u) => u.key === key)!;
+
+/** A unit's name in the current language. */
+export const unitName = (u: Unit, t: T) => t(u.en, u.label);
+/** The words on a unit's brass plate: "Unit 12" / "واحد ۱۲". */
+export const unitPlate = (u: Unit, t: T, num: (n: number) => string) => `${t("Unit", "واحد")} ${num(u.no)}`;
