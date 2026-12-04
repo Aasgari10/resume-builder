@@ -9,6 +9,7 @@ import { Account } from "./site4site/Account";
 import { BlogList, BlogPostPage } from "./site4site/Blog";
 import { Contact } from "./site4site/Contact";
 import { Terms } from "./site4site/Terms";
+import { LangLock } from "./site4site/lang";
 import { Home } from "./site4site/Home";
 import { Pricing } from "./site4site/Pricing";
 import { Support } from "./site4site/Support";
@@ -26,7 +27,21 @@ import { PaymentResult } from "./pages/PaymentResult";
 import { PdfEditor } from "./pages/PdfEditor";
 import { PrintResume } from "./pages/PrintResume";
 
+/** The public site4site pages follow the visitor's language; everything else (editor, panels, admin) is Persian. */
+const PUBLIC_PAGES = /^\/(templates|about|pricing|support|contact|terms|blog(\/[^/]+)?|login|account(\/(orders|tickets|profile))?)?\/?$/;
+
 export function App() {
+  const { pathname } = useLocation();
+  return PUBLIC_PAGES.test(pathname) ? (
+    <AppRoutes />
+  ) : (
+    <LangLock lang="fa">
+      <AppRoutes />
+    </LangLock>
+  );
+}
+
+function AppRoutes() {
   const { user, logout } = useAuth();
   const { pathname, search } = useLocation();
   const wide = pathname.startsWith("/resumes/") || pathname.startsWith("/admin");

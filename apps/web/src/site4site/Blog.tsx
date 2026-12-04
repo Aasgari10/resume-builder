@@ -8,11 +8,10 @@ import { ApiError, api, type BlogCard, type BlogPost } from "../api";
 import { usePageMeta } from "../lib/meta";
 import { Comments } from "./Comments";
 import { PageHead, UnitPage } from "./Shell";
-import { unitByKey } from "./units";
+import { unitByKey, unitPlate } from "./units";
+import { useLang } from "./lang";
 import "./pages.css";
 
-const fa = (n: number) => n.toLocaleString("fa-IR");
-const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("fa-IR", { day: "numeric", month: "long", year: "numeric" }) : "");
 const subject = (p: { id: string }) => `blog:${p.id}`;
 
 /** Colours for posts without a picture, picked by the post's address so a post keeps its colour. */
@@ -41,21 +40,25 @@ function Cover({ p, eager }: { p: BlogCard; eager?: boolean }) {
 }
 
 function Meta({ p, comments }: { p: BlogCard; comments?: number }) {
+  const { t, num: fa, date } = useLang();
+  const day = (iso: string | null) => (iso ? date(iso) : "");
   return (
     <span className="bl-meta">
       <span>{day(p.publishedAt)}</span>
-      <span>{fa(p.minutes)} دقیقه مطالعه</span>
-      {comments ? <span>{fa(comments)} نظر</span> : null}
+      <span>{t(`${fa(p.minutes)} min read`, `${fa(p.minutes)} دقیقه مطالعه`)}</span>
+      {comments ? <span>{t(`${fa(comments)} comments`, `${fa(comments)} نظر`)}</span> : null}
     </span>
   );
 }
 
 export function BlogList() {
+  const { t, num: fa, date } = useLang();
+  const day = (iso: string | null) => (iso ? date(iso) : "");
   const u = unitByKey("blog");
   const [posts, setPosts] = useState<BlogCard[] | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [q, setQ] = useState("");
-  usePageMeta({ title: "بلاگ | site4site", description: "درباره‌ی ساختن، راه انداختن و رشد سایت کسب‌وکار؛ راهنماهای کوتاه و کاربردی از تیم site4site." });
+  usePageMeta({ title: `${t("Blog", "بلاگ")} | site4site`, description: t("On building, launching and growing a business website: short, practical guides from the site4site team.", "درباره‌ی ساختن، راه انداختن و رشد سایت کسب‌وکار؛ راهنماهای کوتاه و کاربردی از تیم site4site.") });
   useEffect(() => {
     api.blog.list().then((r) => setPosts(r.posts), () => setPosts([]));
     api.comments.counts().then((r) => setCounts(r.counts), () => {});
@@ -67,18 +70,18 @@ export function BlogList() {
 
   return (
     <UnitPage current="blog">
-      <PageHead plate={u.plate} title="بلاگ" sub="درباره‌ی ساختن، راه انداختن و رشد سایت کسب‌وکار." />
+      <PageHead plate={unitPlate(u, t, fa)} title={t("Blog", "بلاگ")} sub={t("On building, launching and growing a business website.", "درباره‌ی ساختن، راه انداختن و رشد سایت کسب‌وکار.")} />
       {!posts ? (
         <p className="sp-hint center">…</p>
       ) : posts.length === 0 ? (
         <div className="soon">
-          <p>هنوز نوشته‌ای منتشر نشده است؛ به‌زودی اولین نوشته‌ها همین‌جا می‌آید.</p>
+          <p>{t("No posts yet; the first ones will appear here soon.", "هنوز نوشته‌ای منتشر نشده است؛ به‌زودی اولین نوشته‌ها همین‌جا می‌آید.")}</p>
           <div className="acts">
             <Link to="/templates" className="s4-btn main">
-              دیدن قالب‌ها
+              {t("See templates", "دیدن قالب‌ها")}
             </Link>
             <Link to="/" className="s4-btn ghost">
-              بازگشت به ساختمان
+              {t("Back to the building", "بازگشت به ساختمان")}
             </Link>
           </div>
         </div>
@@ -89,9 +92,9 @@ export function BlogList() {
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M16 16l4.5 4.5" />
               </svg>
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجو در نوشته‌ها" aria-label="جستجو در نوشته‌ها" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search posts", "جستجو در نوشته‌ها")} aria-label={t("Search posts", "جستجو در نوشته‌ها")} />
             </label>
-            <span>{fa(shown.length)} نوشته</span>
+            <span>{t(`${fa(shown.length)} posts`, `${fa(shown.length)} نوشته`)}</span>
           </div>
 
           {lead && (
@@ -100,17 +103,17 @@ export function BlogList() {
                 <Cover p={lead} eager />
               </span>
               <span className="bl-lead-text">
-                <span className="bl-badge">تازه‌ترین نوشته</span>
-                <b>{lead.title}</b>
-                <span className="bl-sum">{lead.summary}</span>
+                <span className="bl-badge">{t("Latest post", "تازه‌ترین نوشته")}</span>
+                <b dir="auto">{lead.title}</b>
+                <span className="bl-sum" dir="auto">{lead.summary}</span>
                 <Meta p={lead} comments={counts[subject(lead)]} />
-                <span className="bl-more">ادامه‌ی مطلب ←</span>
+                <span className="bl-more">{t("Read more →", "ادامه‌ی مطلب ←")}</span>
               </span>
             </Link>
           )}
 
           {shown.length === 0 ? (
-            <p className="sp-hint center">نوشته‌ای با «{query}» پیدا نشد.</p>
+            <p className="sp-hint center">{t(`No post found for “${query}”.`, `نوشته‌ای با «${query}» پیدا نشد.`)}</p>
           ) : (
             <div className="bl-grid">
               {rest.map((p) => p && <Card key={p.slug} p={p} comments={counts[subject(p)]} />)}
@@ -123,13 +126,15 @@ export function BlogList() {
 }
 
 function Card({ p, comments }: { p: BlogCard; comments?: number }) {
+  const { t, num: fa, date } = useLang();
+  const day = (iso: string | null) => (iso ? date(iso) : "");
   return (
     <Link to={`/blog/${encodeURIComponent(p.slug)}`} className="bl-card">
       <span className="bl-cover">
         <Cover p={p} />
-        <span className="bl-time">{fa(p.minutes)} دقیقه</span>
+        <span className="bl-time">{t(`${fa(p.minutes)} min`, `${fa(p.minutes)} دقیقه`)}</span>
       </span>
-      <span className="bl-text">
+      <span className="bl-text" dir="auto">
         <b>{p.title}</b>
         <span className="bl-sum">{p.summary}</span>
         <Meta p={p} comments={comments} />
@@ -209,6 +214,8 @@ function Body({ blocks }: { blocks: Block[] }) {
 }
 
 export function BlogPostPage() {
+  const { t, num: fa, date } = useLang();
+  const day = (iso: string | null) => (iso ? date(iso) : "");
   const { slug = "" } = useParams();
   const [data, setData] = useState<{ post: BlogPost; more: BlogCard[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -218,7 +225,7 @@ export function BlogPostPage() {
     setError(null);
     api.blog.get(slug).then(
       (r) => setData(r),
-      (e) => setError(e instanceof ApiError ? e.message : "نوشته بارگذاری نشد"),
+      (e) => setError(e instanceof ApiError ? e.message : t("The post could not be loaded", "نوشته بارگذاری نشد")),
     );
   }, [slug]);
 
@@ -229,7 +236,7 @@ export function BlogPostPage() {
           <p>{error}</p>
           <div className="acts">
             <Link to="/blog" className="s4-btn main">
-              همه‌ی نوشته‌ها
+              {t("All posts", "همه‌ی نوشته‌ها")}
             </Link>
           </div>
         </div>
@@ -243,8 +250,10 @@ export function BlogPostPage() {
 }
 
 function Post({ post, more, count, onCount }: { post: BlogPost; more: BlogCard[]; count: number; onCount: (n: number) => void }) {
+  const { t, num: fa, date } = useLang();
+  const day = (iso: string | null) => (iso ? date(iso) : "");
   const blocks = useMemo(() => parse(post.body), [post.body]);
-  usePageMeta({ title: `${post.title} | بلاگ site4site`, description: post.summary, image: post.coverUrl, type: "article" });
+  usePageMeta({ title: `${post.title} | ${t("site4site blog", "بلاگ site4site")}`, description: post.summary, image: post.coverUrl, type: "article" });
   const toc = blocks.filter((b): b is Extract<Block, { kind: "h2" | "h3" }> => b.kind === "h2" || b.kind === "h3");
   const bodyRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
@@ -296,19 +305,19 @@ function Post({ post, more, count, onCount }: { post: BlogPost; more: BlogCard[]
       </div>
       <article className="bl-post">
         <header className="bl-head">
-          <nav className="bl-crumbs" aria-label="مسیر">
-            <Link to="/blog">بلاگ</Link>
+          <nav className="bl-crumbs" aria-label={t("Breadcrumb", "مسیر")}>
+            <Link to="/blog">{t("Blog", "بلاگ")}</Link>
             <span aria-hidden="true">/</span>
             <span>{post.title}</span>
           </nav>
-          <h1>{post.title}</h1>
+          <h1 dir="auto">{post.title}</h1>
           <p className="bl-lead-p">{post.summary}</p>
           <div className="bl-byline">
             <span className="bl-av" aria-hidden="true">
               s4
             </span>
             <span>
-              <b>تیم site4site</b>
+              <b>{t("The site4site team", "تیم site4site")}</b>
               <Meta p={post} comments={count} />
             </span>
           </div>
@@ -321,8 +330,8 @@ function Post({ post, more, count, onCount }: { post: BlogPost; more: BlogCard[]
         <div className="bl-layout">
           <aside className="bl-side">
             {toc.length > 1 && (
-              <nav className="bl-toc" aria-label="فهرست مطالب">
-                <b>در این نوشته</b>
+              <nav className="bl-toc" aria-label={t("Contents", "فهرست مطالب")}>
+                <b>{t("In this post", "در این نوشته")}</b>
                 {toc.map((h) => (
                   <a key={h.id} href={`#${h.id}`} className={`${h.kind} ${active === h.id ? "on" : ""}`}>
                     {h.text}
@@ -332,11 +341,11 @@ function Post({ post, more, count, onCount }: { post: BlogPost; more: BlogCard[]
             )}
             <Share title={post.title} />
             <a href="#comments" className="bl-jump">
-              {count ? `${fa(count)} نظر` : "نظر بدهید"} ↓
+              {count ? t(`${fa(count)} comments`, `${fa(count)} نظر`) : t("Leave a comment", "نظر بدهید")} ↓
             </a>
             {more.length > 0 && (
-              <nav className="bl-fresh" aria-label="نوشته‌های تازه">
-                <b>نوشته‌های تازه</b>
+              <nav className="bl-fresh" aria-label={t("Latest posts", "نوشته‌های تازه")}>
+                <b>{t("Latest posts", "نوشته‌های تازه")}</b>
                 {more.map((p) => (
                   <Link key={p.slug} to={`/blog/${encodeURIComponent(p.slug)}`}>
                     <span className="th">
@@ -344,7 +353,7 @@ function Post({ post, more, count, onCount }: { post: BlogPost; more: BlogCard[]
                     </span>
                     <span className="tx">
                       <span>{p.title}</span>
-                      <small>{fa(p.minutes)} دقیقه مطالعه</small>
+                      <small>{t(`${fa(p.minutes)} min read`, `${fa(p.minutes)} دقیقه مطالعه`)}</small>
                     </span>
                   </Link>
                 ))}
@@ -353,37 +362,37 @@ function Post({ post, more, count, onCount }: { post: BlogPost; more: BlogCard[]
           </aside>
 
           <div className="bl-main">
-            <div className="bl-body" ref={bodyRef}>
+            <div className="bl-body" ref={bodyRef} dir="auto">
               <Body blocks={blocks} />
             </div>
 
             <div className="bl-end">
-              <span>این نوشته را برای دیگران هم بفرستید:</span>
+              <span>{t("Share this post:", "این نوشته را برای دیگران هم بفرستید:")}</span>
               <Share title={post.title} />
             </div>
 
             <div className="bl-cta">
               <div>
-                <b>سایت کسب‌وکار خودتان را می‌خواهید؟</b>
-                <p>قالب‌ها را با پنل مدیریتشان امتحان کنید؛ ساختن و راه‌اندازی با ما.</p>
+                <b>{t("Want a website for your own business?", "سایت کسب‌وکار خودتان را می‌خواهید؟")}</b>
+                <p>{t("Try the templates with their management panels; we build and launch it.", "قالب‌ها را با پنل مدیریتشان امتحان کنید؛ ساختن و راه‌اندازی با ما.")}</p>
               </div>
               <Link to="/templates" className="s4-btn main">
-                دیدن قالب‌ها
+                {t("See templates", "دیدن قالب‌ها")}
               </Link>
             </div>
 
             <section id="comments" className="bl-comments">
               <h2>
-                نظرها <small>{fa(count)}</small>
+                {t("Comments", "نظرها")} <small>{fa(count)}</small>
               </h2>
-              <Comments templateId={subject(post)} noun="نوشته" onCount={onCount} />
+              <Comments templateId={subject(post)} noun={t("post", "نوشته")} onCount={onCount} />
             </section>
           </div>
         </div>
 
         {more.length > 0 && (
           <section className="bl-related">
-            <h2>نوشته‌های دیگر</h2>
+            <h2>{t("More posts", "نوشته‌های دیگر")}</h2>
             <div className="bl-grid">
               {more.map((p) => (
                 <Card key={p.slug} p={p} />
@@ -400,28 +409,29 @@ function Share({ title }: { title: string }) {
   const [copied, setCopied] = useState(false);
   const url = typeof window === "undefined" ? "" : window.location.href.split("#")[0]!;
   const u = encodeURIComponent(url);
-  const t = encodeURIComponent(title);
+  const tt = encodeURIComponent(title);
+  const { t } = useLang();
   return (
     <div className="bl-share">
-      <a href={`https://t.me/share/url?url=${u}&text=${t}`} target="_blank" rel="noopener noreferrer" aria-label="فرستادن در تلگرام" title="تلگرام">
+      <a href={`https://t.me/share/url?url=${u}&text=${tt}`} target="_blank" rel="noopener noreferrer" aria-label={t("Share on Telegram", "فرستادن در تلگرام")} title={t("Telegram", "تلگرام")}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M21 4L3 11l6 2 2 6 3-4 5 4z M9 13l8-6" />
         </svg>
       </a>
-      <a href={`https://wa.me/?text=${t}%20${u}`} target="_blank" rel="noopener noreferrer" aria-label="فرستادن در واتس‌اپ" title="واتس‌اپ">
+      <a href={`https://wa.me/?text=${tt}%20${u}`} target="_blank" rel="noopener noreferrer" aria-label={t("Share on WhatsApp", "فرستادن در واتس‌اپ")} title={t("WhatsApp", "واتس‌اپ")}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z M9 9c0 3 3 6 6 6l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z" />
         </svg>
       </a>
-      <a href={`https://twitter.com/intent/tweet?url=${u}&text=${t}`} target="_blank" rel="noopener noreferrer" aria-label="فرستادن در ایکس" title="ایکس">
+      <a href={`https://twitter.com/intent/tweet?url=${u}&text=${tt}`} target="_blank" rel="noopener noreferrer" aria-label={t("Share on X", "فرستادن در ایکس")} title={t("X", "ایکس")}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M5 4l14 16 M19 4L5 20" />
         </svg>
       </a>
       <button
         type="button"
-        aria-label="کپی نشانی"
-        title={copied ? "کپی شد" : "کپی نشانی"}
+        aria-label={t("Copy link", "کپی نشانی")}
+        title={copied ? t("Copied", "کپی شد") : t("Copy link", "کپی نشانی")}
         className={copied ? "done" : ""}
         onClick={() => {
           void navigator.clipboard?.writeText(url).then(() => {

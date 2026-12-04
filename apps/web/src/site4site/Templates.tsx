@@ -12,21 +12,50 @@ import { themeFor } from "../hub/Gallery";
 import { showcaseColor } from "../hub/showcase";
 import { Comments } from "./Comments";
 import { PageHead, UnitPage } from "./Shell";
-import { Icon } from "./units";
+import { Icon, unitByKey, unitPlate } from "./units";
+import { useLang, type T } from "./lang";
 import "./pages.css";
-
-const fa = (n: number) => n.toLocaleString("fa-IR");
 
 /** Shown on the plinth, newest first. */
 const FEATURED = ["barg-shop", "tanin-site", "escape-site"];
 
 type Category = "shop" | "booking" | "personal";
-const CATEGORIES: { key: Category | "all"; label: string }[] = [
-  { key: "all", label: "همه" },
-  { key: "shop", label: "فروشگاهی" },
-  { key: "booking", label: "رزرو و نوبت" },
-  { key: "personal", label: "شخصی و رزومه" },
+const CATEGORIES: { key: Category | "all"; label: string; en: string }[] = [
+  { key: "all", label: "همه", en: "All" },
+  { key: "shop", label: "فروشگاهی", en: "Shops" },
+  { key: "booking", label: "رزرو و نوبت", en: "Booking" },
+  { key: "personal", label: "شخصی و رزومه", en: "Personal and resume" },
 ];
+
+/** English names of the templates: [name, kind of business]. */
+const EN_NAME: Record<string, [string, string]> = {
+  "vitrine-portfolio": ["Vitrine", "Personal site and resume"],
+  "aseman-portfolio": ["Aseman", "Personal site and resume"],
+  "grid-portfolio": ["Grid", "Personal site and resume"],
+  "vcard-portfolio": ["Card", "Personal site and resume"],
+  "code-portfolio": ["Code", "Personal site and resume"],
+  "simple-portfolio": ["Simple", "Personal site and resume"],
+  "sepid-portfolio": ["Sepid", "Personal site and resume"],
+  "boutique-shop": ["Boutique", "Clothing shop"],
+  "golsara-shop": ["Golsara", "Florist"],
+  "patio-shop": ["Patio Time", "Restaurant"],
+  "kafe-site": ["Corto", "Café"],
+  "ladiva-site": ["La Diva", "Beauty salon"],
+  "cropit-site": ["Crop It", "Photo studio"],
+  "tanin-site": ["Tanin", "Music studio"],
+  "narenj-site": ["Narenj", "Guest house"],
+  "escape-site": ["Gorizgah", "Escape room"],
+  "therapy-site": ["Mehrpouya", "Psychology practice"],
+  "juno-shop": ["Juno", "Toy shop"],
+  "grogin-shop": ["Grogin", "Supermarket"],
+  "barg-shop": ["Barg", "Bookshop"],
+  "homemart-shop": ["Home Mart", "Home appliances"],
+  "zarin-shop": ["Zarin", "Gold and jewelry"],
+  "shirin-shop": ["Shirin", "Pastry shop"],
+  "pulad-site": ["Pulad", "Gym"],
+  "papo-shop": ["Papo", "Pet shop"],
+  "arka-site": ["Arka", "Architecture and interiors"],
+};
 
 type Meta = {
   t: TemplateDefinition;
@@ -37,22 +66,25 @@ type Meta = {
 };
 
 /** "برگ (کتاب‌فروشی)" → title «برگ», kind «کتاب‌فروشی»; the category and features come from what the template can do. */
-function metaOf(t: TemplateDefinition): Meta {
+function metaOf(t: TemplateDefinition, tr: T): Meta {
   const m = /^(.*?)\s*\((.*)\)$/.exec(t.name);
+  const en = EN_NAME[t.id];
   const category: Category = t.bookings ? "booking" : t.shop ? "shop" : "personal";
   const features = [
-    t.shop && !t.bookings && "سبد خرید",
-    t.bookings && "رزرو آنلاین",
-    t.menu && "منوی دیجیتال",
-    t.services && "فهرست خدمات",
-    t.shop && "حساب مشتری",
-    t.optionalPages?.length && "صفحه‌های دلخواه",
-    "پنل مدیریت",
+    t.shop && !t.bookings && tr("Cart", "سبد خرید"),
+    t.bookings && tr("Online booking", "رزرو آنلاین"),
+    t.menu && tr("Digital menu", "منوی دیجیتال"),
+    t.services && tr("Service list", "فهرست خدمات"),
+    t.shop && tr("Customer accounts", "حساب مشتری"),
+    t.optionalPages?.length && tr("Pages to choose", "صفحه‌های دلخواه"),
+    tr("Management panel", "پنل مدیریت"),
   ].filter(Boolean) as string[];
+  const faTitle = m ? m[1]! : t.name;
+  const faKind = m ? m[2]! : category === "personal" ? "سایت شخصی و رزومه" : "";
   return {
     t,
-    title: m ? m[1]! : t.name,
-    kind: m ? m[2]! : category === "personal" ? "سایت شخصی و رزومه" : "",
+    title: tr(en?.[0] ?? faTitle, faTitle),
+    kind: tr(en?.[1] ?? faKind, faKind),
     category,
     features: features.slice(0, 4),
   };
@@ -184,7 +216,9 @@ function useWide() {
 export function Templates() {
   const navigate = useNavigate();
   const wide = useWide();
-  const all = useMemo(() => SITE_TEMPLATES.map(metaOf), []);
+  const { t, num, lang } = useLang();
+  const fa = num;
+  const all = useMemo(() => SITE_TEMPLATES.map((x) => metaOf(x, t)), [lang]); // eslint-disable-line react-hooks/exhaustive-deps
   const featured = useMemo(() => FEATURED.map((id) => all.find((m) => m.t.id === id)).filter(Boolean) as Meta[], [all]);
   // The footer links to one kind of site: /templates?cat=shop
   const [params] = useSearchParams();
@@ -199,47 +233,49 @@ export function Templates() {
   const [counts, setCounts] = useState<Record<string, number>>({});
 
   useEffect(() => {
-    document.title = "قالب‌ها | site4site";
     api.comments.counts().then((r) => setCounts(r.counts), () => {});
   }, []);
+  useEffect(() => {
+    document.title = `${t("Templates", "قالب‌ها")} | site4site`;
+  }, [t]);
 
   const order = (m: Meta) => navigate(`/resume/new?site=${m.t.id}&color=${encodeURIComponent(showcaseColor(m.t.id))}`);
   const query = q.trim();
-  const shown = all.filter((m) => (cat === "all" || m.category === cat) && (!query || `${m.t.name} ${m.kind} ${m.features.join(" ")}`.includes(query)));
+  const shown = all.filter((m) => (cat === "all" || m.category === cat) && (!query || `${m.t.name} ${m.title} ${m.kind} ${m.features.join(" ")}`.toLowerCase().includes(query.toLowerCase())));
   const allPhones = shown.length > 0 && shown.every((m) => phones[m.t.id]);
   const setAll = (on: boolean) => setPhones(Object.fromEntries(shown.map((m) => [m.t.id, on])));
 
   return (
     <UnitPage current="templates">
-      <PageHead plate="واحد ۱۲" title="قالب‌ها" sub="هر قالب یک سایت کامل است؛ با پنل مدیریت، آماده برای کسب‌وکار شما." />
+      <PageHead plate={unitPlate(unitByKey("templates"), t, num)} title={t("Templates", "قالب‌ها")} sub={t("Every template is a complete website, with a management panel, ready for your business.", "هر قالب یک سایت کامل است؛ با پنل مدیریت، آماده برای کسب‌وکار شما.")} />
 
       <Showcase items={featured} wide={wide} onOrder={order} onPreview={(m) => setPreview({ m, view: "desktop" })} />
 
       <h2 className="tp-all">
-        همه‌ی قالب‌ها <small>{fa(all.length)} قالب</small>
+        {t("All templates", "همه‌ی قالب‌ها")} <small>{t(`${fa(all.length)} templates`, `${fa(all.length)} قالب`)}</small>
       </h2>
       <label className="tp-search">
         <Icon name="search" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="دنبال قالب چه کسب‌وکاری هستید؟ (کافه، آرایشگاه…)" aria-label="جستجوی قالب" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("What kind of business is it for? (café, salon…)", "دنبال قالب چه کسب‌وکاری هستید؟ (کافه، آرایشگاه…)")} aria-label={t("Search templates", "جستجوی قالب")} />
       </label>
       <div className="tp-tools">
-        <div className="s4-chips" role="group" aria-label="دسته‌ها">
+        <div className="s4-chips" role="group" aria-label={t("Categories", "دسته‌ها")}>
           {CATEGORIES.map((c) => (
             <button key={c.key} type="button" aria-pressed={cat === c.key} onClick={() => setCat(c.key)}>
-              {c.label}
+              {t(c.en, c.label)}
             </button>
           ))}
         </div>
         {wide && (
-          <div className="tp-view" role="group" aria-label="نمایش">
-            <span>نمایش:</span>
+          <div className="tp-view" role="group" aria-label={t("View", "نمایش")}>
+            <span>{t("View:", "نمایش:")}</span>
             <button type="button" aria-pressed={!allPhones} onClick={() => setAll(false)}>
               <Icon name="desktop" />
-              دسکتاپ
+              {t("Desktop", "دسکتاپ")}
             </button>
             <button type="button" aria-pressed={allPhones} onClick={() => setAll(true)}>
               <Icon name="phone" />
-              گوشی
+              {t("Phone", "گوشی")}
             </button>
           </div>
         )}
@@ -248,8 +284,8 @@ export function Templates() {
 
       {shown.length === 0 ? (
         <div className="tp-empty">
-          <b>قالبی پیدا نشد.</b>
-          <p>شاید با کلمه‌ی دیگری پیدا شود؛ یا طرحی که در ذهن دارید را برایمان بفرستید.</p>
+          <b>{t("No template found.", "قالبی پیدا نشد.")}</b>
+          <p>{t("Try another word, or send us the design you have in mind.", "شاید با کلمه‌ی دیگری پیدا شود؛ یا طرحی که در ذهن دارید را برایمان بفرستید.")}</p>
         </div>
       ) : (
         <div className="tp-grid">
@@ -272,11 +308,11 @@ export function Templates() {
 
       <div className="tp-more">
         <div>
-          <b>قالبی که می‌خواهید این‌جا نیست؟</b>
-          <p>طرح یا سایت نمونه‌تان را بفرستید؛ برایتان اختصاصی می‌سازیم.</p>
+          <b>{t("Don't see the template you want?", "قالبی که می‌خواهید این‌جا نیست؟")}</b>
+          <p>{t("Send us your design or a sample site; we'll build one just for you.", "طرح یا سایت نمونه‌تان را بفرستید؛ برایتان اختصاصی می‌سازیم.")}</p>
         </div>
         <a className="s4-btn main" href="/contact">
-          سفارش طراحی اختصاصی
+          {t("Order a custom design", "سفارش طراحی اختصاصی")}
         </a>
       </div>
 
@@ -295,13 +331,14 @@ export function Templates() {
 }
 
 function Showcase({ items, wide, onOrder, onPreview }: { items: Meta[]; wide: boolean; onOrder: (m: Meta) => void; onPreview: (m: Meta) => void }) {
+  const { t } = useLang();
   const [i, setI] = useState(0);
   const n = items.length;
   const at = (k: number) => items[(k + n) % n]!;
   const m = at(i);
   if (!n) return null;
   return (
-    <section className="tp-show" aria-roledescription="carousel" aria-label="قالب‌های تازه">
+    <section className="tp-show" aria-roledescription="carousel" aria-label={t("New templates", "قالب‌های تازه")}>
       <div className="tp-stage">
         <div className="tp-beam" aria-hidden="true" />
         {wide && (
@@ -326,8 +363,8 @@ function Showcase({ items, wide, onOrder, onPreview }: { items: Meta[]; wide: bo
             </div>
           </>
         )}
-        <div className="tp-hero" key={m.t.id} role="link" tabIndex={0} aria-label={`امتحان و سفارش ${m.title}`} onClick={() => onOrder(m)} onKeyDown={(e) => e.key === "Enter" && onOrder(m)}>
-          <span className="tp-new">تازه</span>
+        <div className="tp-hero" key={m.t.id} role="link" tabIndex={0} aria-label={`${t("Try and order", "امتحان و سفارش")} ${m.title}`} onClick={() => onOrder(m)} onKeyDown={(e) => e.key === "Enter" && onOrder(m)}>
+          <span className="tp-new">{t("New", "تازه")}</span>
           {wide && (
             <div className="tp-lap">
               <div className="scr">
@@ -349,10 +386,10 @@ function Showcase({ items, wide, onOrder, onPreview }: { items: Meta[]; wide: bo
         <div className="tp-plinth" aria-hidden="true" />
         {n > 1 && (
           <>
-            <button type="button" className="tp-arr r" onClick={() => setI(i - 1)} aria-label="قالب قبلی">
+            <button type="button" className="tp-arr r" onClick={() => setI(i - 1)} aria-label={t("Previous template", "قالب قبلی")}>
               <Icon name="prev" />
             </button>
-            <button type="button" className="tp-arr l" onClick={() => setI(i + 1)} aria-label="قالب بعدی">
+            <button type="button" className="tp-arr l" onClick={() => setI(i + 1)} aria-label={t("Next template", "قالب بعدی")}>
               <Icon name="next" />
             </button>
           </>
@@ -366,10 +403,10 @@ function Showcase({ items, wide, onOrder, onPreview }: { items: Meta[]; wide: bo
         </div>
         <div className="tp-acts">
           <button type="button" className="s4-btn ghost" onClick={() => onPreview(m)}>
-            پیش‌نمایش کامل
+            {t("Full preview", "پیش‌نمایش کامل")}
           </button>
           <button type="button" className="s4-btn main" onClick={() => onOrder(m)}>
-            امتحان و سفارش
+            {t("Try and order", "امتحان و سفارش")}
           </button>
         </div>
       </div>
@@ -403,6 +440,7 @@ function Frame({
   comments: number;
   onComments: () => void;
 }) {
+  const { t, num } = useLang();
   return (
     <article className="tp-art">
       {/* the picture itself opens the template, like the main button under it */}
@@ -410,11 +448,11 @@ function Frame({
         className={`tp-frame ${phone ? "ph" : ""}`}
         role="link"
         tabIndex={0}
-        aria-label={`امتحان و سفارش ${m.title}`}
+        aria-label={`${t("Try and order", "امتحان و سفارش")} ${m.title}`}
         onClick={onOrder}
         onKeyDown={(e) => e.key === "Enter" && onOrder()}
       >
-        {isNew && <span className="tp-new">تازه</span>}
+        {isNew && <span className="tp-new">{t("New", "تازه")}</span>}
         {snapOf(m.t, 1280) ? (
           <div className="tp-mat">
             <div className="roll">
@@ -434,7 +472,7 @@ function Frame({
               type="button"
               className="tp-phb"
               aria-pressed={phone}
-              aria-label={`نسخه‌ی گوشی ${m.title}`}
+              aria-label={t(`Phone version of ${m.title}`, `نسخه‌ی گوشی ${m.title}`)}
               onClick={(e) => {
                 e.stopPropagation();
                 onPhone();
@@ -459,7 +497,7 @@ function Frame({
           <b>{m.title}</b>
           <small>{m.kind}</small>
         </div>
-        <span className="s4-tag">{CATEGORIES.find((c) => c.key === m.category)!.label}</span>
+        <span className="s4-tag">{(({ en, label }) => t(en, label))(CATEGORIES.find((c) => c.key === m.category)!)}</span>
       </div>
       <div className="tp-feats">
         {m.features.map((f) => (
@@ -469,15 +507,15 @@ function Frame({
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 5h16v11H9l-5 4z" />
           </svg>
-          {comments ? `${comments.toLocaleString("fa-IR")} نظر` : "نظر بدهید"}
+          {comments ? t(`${num(comments)} comments`, `${num(comments)} نظر`) : t("Leave a comment", "نظر بدهید")}
         </button>
       </div>
       <div className="tp-acts">
         <button type="button" className="s4-btn ghost" onClick={onPreview}>
-          پیش‌نمایش
+          {t("Preview", "پیش‌نمایش")}
         </button>
         <button type="button" className="s4-btn main" onClick={onOrder}>
-          امتحان و سفارش
+          {t("Try and order", "امتحان و سفارش")}
         </button>
       </div>
     </article>
@@ -501,6 +539,7 @@ function PreviewModal({
   onClose: () => void;
   onOrder: () => void;
 }) {
+  const { t, num } = useLang();
   const [device, setDevice] = useState<View>(start === "desktop" && window.innerWidth < 760 ? "phone" : start);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -514,30 +553,30 @@ function PreviewModal({
     };
   }, [onClose]);
   return (
-    <div className="tp-modal" role="dialog" aria-modal="true" aria-label={`پیش‌نمایش ${m.title}`} onClick={onClose}>
+    <div className="tp-modal" role="dialog" aria-modal="true" aria-label={`${t("Preview", "پیش‌نمایش")} ${m.title}`} onClick={onClose}>
       <div className="tp-modal-box" onClick={(e) => e.stopPropagation()}>
         <div className="tp-modal-head">
           <b>{m.title}</b>
           <div className="tp-view">
             <button type="button" aria-pressed={device === "desktop"} onClick={() => setDevice("desktop")}>
               <Icon name="desktop" />
-              دسکتاپ
+              {t("Desktop", "دسکتاپ")}
             </button>
             <button type="button" aria-pressed={device === "phone"} onClick={() => setDevice("phone")}>
               <Icon name="phone" />
-              گوشی
+              {t("Phone", "گوشی")}
             </button>
             <button type="button" aria-pressed={device === "comments"} onClick={() => setDevice("comments")}>
               <svg className="s4-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M4 5h16v11H9l-5 4z" />
               </svg>
-              نظرها{comments > 0 && ` (${comments.toLocaleString("fa-IR")})`}
+              {t("Comments", "نظرها")}{comments > 0 && ` (${num(comments)})`}
             </button>
           </div>
           <button type="button" className="s4-btn main" onClick={onOrder}>
-            امتحان و سفارش
+            {t("Try and order", "امتحان و سفارش")}
           </button>
-          <button type="button" className="s4-menu-btn" onClick={onClose} aria-label="بستن">
+          <button type="button" className="s4-menu-btn" onClick={onClose} aria-label={t("Close", "بستن")}>
             <Icon name="close" />
           </button>
         </div>

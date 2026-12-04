@@ -6,7 +6,7 @@
 
 The website of **site4site**, a Persian web design studio. Customers browse ready-made website templates, try one in a live editor with their own texts and pictures, and order it. The team calls the customer, builds the site and keeps them posted through the customer's dashboard.
 
-The site is Persian and right-to-left, drawn as a night-time building: each lit window is a page (templates, pricing, about, blog, support, contact).
+The site is in English by default, with a button that switches it to Persian (right-to-left); the choice is kept in the browser. It is drawn as a night-time building: each lit window is a page (templates, pricing, about, blog, support, contact). The editor, the templates' panels and the admin panel are Persian.
 
 **Stack:** TypeScript · React · Vite · Node.js · Express · Prisma · PostgreSQL · Zod
 

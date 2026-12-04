@@ -6,13 +6,15 @@ import { Badge, noteTotal, useNotes } from "../notify";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../auth";
 import phoneArt from "./art/building-phone.svg?raw";
-import { Icon, REACH, TRUST_BADGES, UNITS, type UnitKey } from "./units";
+import { Icon, REACH, TRUST_BADGES, UNITS, unitName, type UnitKey } from "./units";
+import { LangButton, useLang, usePageLang } from "./lang";
 
 import "./site4site.css";
 
 function Logo() {
+  const { t } = useLang();
   return (
-    <Link to="/" className="s4-logo" aria-label="site4site، صفحه‌ی اصلی">
+    <Link to="/" className="s4-logo" aria-label={t("site4site, home", "site4site، صفحه‌ی اصلی")} dir="ltr">
       site<b>4</b>site
     </Link>
   );
@@ -21,17 +23,18 @@ function Logo() {
 /** Where the account button leads: the login page, or the customer's own dashboard once signed in. */
 function AccountLink({ className }: { className: string }) {
   const { user } = useAuth();
+  const { t, num } = useLang();
   const n = noteTotal(useNotes());
   return user ? (
     <Link to="/account" className={className}>
       <Icon name="dashboard" />
-      داشبورد
-      <Badge n={n} label={`${n.toLocaleString("fa-IR")} خبر تازه`} />
+      {t("Dashboard", "داشبورد")}
+      <Badge n={n} label={t(`${num(n)} new`, `${num(n)} خبر تازه`)} />
     </Link>
   ) : (
     <Link to="/login" className={className}>
       <Icon name="login" />
-      ورود / ثبت‌نام
+      {t("Sign in", "ورود / ثبت‌نام")}
     </Link>
   );
 }
@@ -48,6 +51,7 @@ function TopBar({ current }: { current?: UnitKey }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
+  const { t } = useLang();
   const here = UNITS.find((u) => u.key === current);
   // Keeps the badge numbers fresh on every page of the site.
   const notes = useNotes(true);
@@ -57,27 +61,28 @@ function TopBar({ current }: { current?: UnitKey }) {
     <>
       <header className="s4-bar">
         <Logo />
-        <nav className="s4-nav" aria-label="واحدهای ساختمان">
+        <nav className="s4-nav" aria-label={t("Units of the building", "واحدهای ساختمان")}>
           {UNITS.map((u) => (
             <NavLink key={u.key} to={u.path} className={({ isActive }) => (isActive || u.key === current ? "on" : "")}>
               <svg className="s4-icon" viewBox="-12 -12 24 24" aria-hidden="true">
                 <path d={u.icon} />
               </svg>
-              <span>{u.label}</span>
-              <Badge n={unitBadge(u.key)} label="پاسخ تازه به تیکت" />
+              <span>{unitName(u, t)}</span>
+              <Badge n={unitBadge(u.key)} label={t("New answer to a ticket", "پاسخ تازه به تیکت")} />
             </NavLink>
           ))}
         </nav>
         <AccountLink className="s4-login" />
+        <LangButton />
         {here && (
           <span className="s4-here" aria-hidden="true">
             <svg className="s4-icon" viewBox="-12 -12 24 24">
               <path d={here.icon} />
             </svg>
-            {here.label}
+            {unitName(here, t)}
           </span>
         )}
-        <button type="button" className="s4-menu-btn" onClick={() => setOpen(true)} aria-label={noteTotal(notes) ? "منو، خبر تازه دارید" : "منو"} aria-expanded={open}>
+        <button type="button" className="s4-menu-btn" onClick={() => setOpen(true)} aria-label={noteTotal(notes) ? t("Menu, you have news", "منو، خبر تازه دارید") : t("Menu", "منو")} aria-expanded={open}>
           <Icon name="menu" />
           {noteTotal(notes) > 0 && <i className="nt-dot" aria-hidden="true" />}
         </button>
@@ -86,10 +91,10 @@ function TopBar({ current }: { current?: UnitKey }) {
       {open && (
         <>
           <div className="s4-shade" onClick={() => setOpen(false)} />
-          <div className="s4-drawer" role="dialog" aria-modal="true" aria-label="منو">
+          <div className="s4-drawer" role="dialog" aria-modal="true" aria-label={t("Menu", "منو")}>
             <div className="s4-drawer-top">
               <Logo />
-              <button type="button" className="s4-menu-btn" onClick={() => setOpen(false)} aria-label="بستن منو">
+              <button type="button" className="s4-menu-btn" onClick={() => setOpen(false)} aria-label={t("Close menu", "بستن منو")}>
                 <Icon name="close" />
               </button>
             </div>
@@ -98,13 +103,14 @@ function TopBar({ current }: { current?: UnitKey }) {
                 <svg className="s4-icon" viewBox="-12 -12 24 24" aria-hidden="true">
                   <path d={u.icon} />
                 </svg>
-                {u.label}
-                <Badge n={unitBadge(u.key)} label="پاسخ تازه به تیکت" />
+                {unitName(u, t)}
+                <Badge n={unitBadge(u.key)} label={t("New answer to a ticket", "پاسخ تازه به تیکت")} />
               </NavLink>
             ))}
             <AccountLink className="s4-drawer-login" />
+            <LangButton className="s4-lang wide" />
             <Link to="/" className="s4-drawer-home">
-              بازگشت به ساختمان
+              {t("Back to the building", "بازگشت به ساختمان")}
             </Link>
           </div>
         </>
@@ -144,27 +150,28 @@ export function PageHead({ plate, title, sub, sides = true }: { plate: string; t
 }
 
 export function Footer() {
+  const { t } = useLang();
   const reach = REACH;
   const ext = (out?: boolean) => (out ? { target: "_blank", rel: "noopener noreferrer" } : {});
   // Four columns of four rows each, so they end on the same line.
   const columns: { title: string; links: { to: string; label: string }[] }[] = [
-    { title: "ساختمان", links: UNITS.slice(0, 4).map((u) => ({ to: u.path, label: u.label })) },
+    { title: t("Building", "ساختمان"), links: UNITS.slice(0, 4).map((u) => ({ to: u.path, label: unitName(u, t) })) },
     {
-      title: "کمک",
+      title: t("Help", "کمک"),
       links: [
-        ...UNITS.slice(4).map((u) => ({ to: u.path, label: u.label })),
-        { to: "/account", label: "داشبورد" },
-        { to: "/terms", label: "قوانین و بازگشت وجه" },
+        ...UNITS.slice(4).map((u) => ({ to: u.path, label: unitName(u, t) })),
+        { to: "/account", label: t("Dashboard", "داشبورد") },
+        { to: "/terms", label: t("Terms and refunds", "قوانین و بازگشت وجه") },
       ],
     },
     // The ways to reach us are the icons under the logo; this column leads to the kinds of sites instead.
     {
-      title: "سایت برای",
+      title: t("Sites for", "سایت برای"),
       links: [
-        { to: "/templates?cat=shop", label: "فروشگاه آنلاین" },
-        { to: "/templates?cat=booking", label: "رزرو و نوبت‌دهی" },
-        { to: "/templates?cat=personal", label: "رزومه و نمونه‌کار" },
-        { to: "/templates", label: "همه‌ی قالب‌ها" },
+        { to: "/templates?cat=shop", label: t("Online shops", "فروشگاه آنلاین") },
+        { to: "/templates?cat=booking", label: t("Booking and appointments", "رزرو و نوبت‌دهی") },
+        { to: "/templates?cat=personal", label: t("Resumes and portfolios", "رزومه و نمونه‌کار") },
+        { to: "/templates", label: t("All templates", "همه‌ی قالب‌ها") },
       ],
     },
   ];
@@ -175,22 +182,22 @@ export function Footer() {
         <div className="s4-foot-wrap">
           <div className="s4-foot-call">
             <div>
-              <b>یک واحد این ساختمان می‌تواند مال شما باشد</b>
-              <p>قالب را انتخاب کنید، پنلش را امتحان کنید و سفارش بدهید؛ بقیه‌اش با ما.</p>
+              <b>{t("A unit in this building could be yours", "یک واحد این ساختمان می‌تواند مال شما باشد")}</b>
+              <p>{t("Pick a template, try its panel and order it; we do the rest.", "قالب را انتخاب کنید، پنلش را امتحان کنید و سفارش بدهید؛ بقیه‌اش با ما.")}</p>
             </div>
             <Link to="/templates" className="s4-btn main">
-              دیدن قالب‌ها
+              {t("See templates", "دیدن قالب‌ها")}
             </Link>
           </div>
 
           <div className="s4-foot-in">
             <div className="s4-foot-col s4-foot-brand">
               <Logo />
-              <p>سایت آماده با پنل مدیریت، برای کسب‌وکارهای کوچک و بزرگ.</p>
+              <p>{t("Ready-made websites with a management panel, for businesses small and large.", "سایت آماده با پنل مدیریت، برای کسب‌وکارهای کوچک و بزرگ.")}</p>
               {reach.length > 0 && (
               <div className="s4-soc">
                 {reach.map((r) => (
-                  <a key={r.icon} href={r.href} aria-label={r.label} title={r.label} {...ext(r.out)}>
+                  <a key={r.icon} href={r.href} aria-label={t(r.en, r.label)} title={t(r.en, r.label)} {...ext(r.out)}>
                     <Icon name={r.icon} />
                   </a>
                 ))}
@@ -210,9 +217,9 @@ export function Footer() {
           </div>
 
           <div className="s4-copy">
-            <span>© ۱۴۰۵ site4site · همه‌ی حقوق محفوظ است</span>
+            <span>{t("© 2026 site4site · All rights reserved", "© ۱۴۰۵ site4site · همه‌ی حقوق محفوظ است")}</span>
             {TRUST_BADGES.length > 0 && (
-              <div className="s4-trust" aria-label="نمادهای اعتماد">
+              <div className="s4-trust" aria-label={t("Trust badges", "نمادهای اعتماد")}>
                 {TRUST_BADGES.map((t) => (
                   <a key={t.href} href={t.href} target="_blank" rel="noopener noreferrer" title={t.label}>
                     <img src={t.img} alt={t.label} referrerPolicy="origin" />
@@ -221,7 +228,7 @@ export function Footer() {
               </div>
             )}
             <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
-              بالای ساختمان ↑
+              {t("Back to top ↑", "بالای ساختمان ↑")}
             </button>
           </div>
         </div>
@@ -232,11 +239,13 @@ export function Footer() {
 
 /** An inner page of the building: menu, the page itself, sidewalk and footer. */
 export function UnitPage({ current, children }: { current?: UnitKey; children: ReactNode }) {
+  const { dir, lang } = useLang();
+  usePageLang();
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [current]);
   return (
-    <div className="s4" dir="rtl">
+    <div className="s4" dir={dir} lang={lang}>
       <TopBar current={current} />
       <main className="s4-room">{children}</main>
       <Footer />

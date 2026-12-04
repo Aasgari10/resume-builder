@@ -4,70 +4,101 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { PageHead, UnitPage } from "./Shell";
-import { DEPOSIT_PERCENT, PACKAGES, RUSH, SUPPORT_COVERS } from "../packages";
+import { DEPOSIT_PERCENT, PACKAGES, RUSH, SUPPORT_COVERS, SUPPORT_COVERS_EN } from "../packages";
+import { useLang, type T } from "./lang";
 import "./pages.css";
 
-const fa = (n: number) => n.toLocaleString("fa-IR");
-
-const SECTIONS: { t: string; items: string[] }[] = [
+const SECTIONS = (t: T, num: (n: number) => string): { t: string; items: string[] }[] => [
   {
-    t: "سفارش و قیمت",
+    t: t("Orders and prices", "سفارش و قیمت"),
     items: [
-      "سفارش از صفحه‌ی هر قالب ثبت می‌شود. بعد از ثبت، سفارش «تأیید اولیه» است و در اسرع وقت با شما تماس می‌گیریم.",
-      `قیمت بسته‌ها «از» است (${PACKAGES.map((p) => `${p.name} از ${fa(p.from)} میلیون`).join("، ")} تومان). قیمت قطعی در تماس تلفنی و پیش از شروع کار اعلام می‌شود و بعد از آن تغییر نمی‌کند، مگر کار تازه‌ای بخواهید.`,
-      `«${RUSH.label}» با ${fa(RUSH.price)} میلیون تومان بیشتر، روی هر بسته‌ای قابل انتخاب است.`,
+      t(
+        "You order from a template's page. Once placed, the order is “first confirmation” and we call you as soon as we can.",
+        "سفارش از صفحه‌ی هر قالب ثبت می‌شود. بعد از ثبت، سفارش «تأیید اولیه» است و در اسرع وقت با شما تماس می‌گیریم.",
+      ),
+      t(
+        `Package prices are starting prices (${PACKAGES.map((p) => `${p.nameEn} from ${num(p.from)} million`).join(", ")} tomans). The final price is given on the phone before work starts and does not change afterwards, unless you ask for new work.`,
+        `قیمت بسته‌ها «از» است (${PACKAGES.map((p) => `${p.name} از ${num(p.from)} میلیون`).join("، ")} تومان). قیمت قطعی در تماس تلفنی و پیش از شروع کار اعلام می‌شود و بعد از آن تغییر نمی‌کند، مگر کار تازه‌ای بخواهید.`,
+      ),
+      t(
+        `“${RUSH.en}” can be added to any package for ${num(RUSH.price)} million tomans more.`,
+        `«${RUSH.label}» با ${num(RUSH.price)} میلیون تومان بیشتر، روی هر بسته‌ای قابل انتخاب است.`,
+      ),
     ],
   },
   {
-    t: "پرداخت",
+    t: t("Payment", "پرداخت"),
     items: [
-      `بعد از توافق روی قیمت، ${fa(DEPOSIT_PERCENT)}٪ آن به‌عنوان بیعانه کارت‌به‌کارت پرداخت می‌شود. شماره‌ی کارت فقط تلفنی و از طرف ما اعلام می‌شود.`,
-      "با دریافت بیعانه سفارش «تأیید شده» می‌شود و ساخت شروع می‌شود.",
-      "باقی مبلغ را وقتی می‌پردازید که سایت آماده را دیده و تأیید کرده‌اید.",
+      t(
+        `Once we agree on the price, ${num(DEPOSIT_PERCENT)}% of it is paid as a deposit by card transfer. The card number is only ever given by us, on the phone.`,
+        `بعد از توافق روی قیمت، ${num(DEPOSIT_PERCENT)}٪ آن به‌عنوان بیعانه کارت‌به‌کارت پرداخت می‌شود. شماره‌ی کارت فقط تلفنی و از طرف ما اعلام می‌شود.`,
+      ),
+      t("When the deposit arrives, the order is “confirmed” and building starts.", "با دریافت بیعانه سفارش «تأیید شده» می‌شود و ساخت شروع می‌شود."),
+      t("You pay the rest once you have seen and approved the finished site.", "باقی مبلغ را وقتی می‌پردازید که سایت آماده را دیده و تأیید کرده‌اید."),
     ],
   },
   {
-    t: "بررسی سایت آماده و بازگشت بیعانه",
+    t: t("Reviewing the finished site, and the deposit refund", "بررسی سایت آماده و بازگشت بیعانه"),
     items: [
-      "وقتی سایت آماده شد، آن را روی یک آدرس پیش‌نمایش و قبل از انتشار می‌بینید. وضعیت سفارش در داشبوردتان «آماده‌ی بررسی» می‌شود.",
-      "اگر سایت را نپسندید، در داشبورد «نپسندیدم» را می‌زنید و کل بیعانه را برمی‌گردانیم؛ بدون کسر هزینه.",
-      "بیعانه حداکثر ظرف ۳ روز کاری به همان کارتی که از آن واریز کرده‌اید برگردانده می‌شود.",
-      "اگر پیش از شروع ساخت از سفارش منصرف شوید، کل بیعانه برمی‌گردد.",
-      "بعد از تأیید سایت و انتشار آن، بازگشت وجه نداریم؛ به‌جایش پشتیبانی بسته‌تان را دارید که اصلاح‌ها را هم شامل می‌شود.",
+      t(
+        "When the site is ready, you see it on a preview address before it goes live. The order's status in your dashboard becomes “ready for review”.",
+        "وقتی سایت آماده شد، آن را روی یک آدرس پیش‌نمایش و قبل از انتشار می‌بینید. وضعیت سفارش در داشبوردتان «آماده‌ی بررسی» می‌شود.",
+      ),
+      t("If you don't like the site, press “I don't like it” in your dashboard and we return the whole deposit, with nothing taken off.", "اگر سایت را نپسندید، در داشبورد «نپسندیدم» را می‌زنید و کل بیعانه را برمی‌گردانیم؛ بدون کسر هزینه."),
+      t("The deposit goes back to the card you paid from within 3 working days.", "بیعانه حداکثر ظرف ۳ روز کاری به همان کارتی که از آن واریز کرده‌اید برگردانده می‌شود."),
+      t("If you change your mind before building starts, the whole deposit comes back.", "اگر پیش از شروع ساخت از سفارش منصرف شوید، کل بیعانه برمی‌گردد."),
+      t(
+        "After you approve the site and it goes live, there is no refund; instead you have your package's support, which includes changes.",
+        "بعد از تأیید سایت و انتشار آن، بازگشت وجه نداریم؛ به‌جایش پشتیبانی بسته‌تان را دارید که اصلاح‌ها را هم شامل می‌شود.",
+      ),
     ],
   },
   {
-    t: "پشتیبانی",
+    t: t("Support", "پشتیبانی"),
     items: [
-      `بسته‌ها فقط در مدت پشتیبانی فرق دارند (${PACKAGES.map((p) => `${p.name}: ${fa(p.supportMonths)} ماه`).join("، ")})؛ پشتیبانی از روز انتشار سایت حساب می‌شود.`,
-      `پشتیبانی شامل ${SUPPORT_COVERS} است و در این مدت تعداد اصلاح‌ها محدود نیست. کار تازه، مثل بخش یا امکانی که در قالب نیست، جدا قیمت‌گذاری می‌شود.`,
+      t(
+        `Packages differ only in months of support (${PACKAGES.map((p) => `${p.nameEn}: ${num(p.supportMonths)}`).join(", ")}), counted from the day the site goes live.`,
+        `بسته‌ها فقط در مدت پشتیبانی فرق دارند (${PACKAGES.map((p) => `${p.name}: ${num(p.supportMonths)} ماه`).join("، ")})؛ پشتیبانی از روز انتشار سایت حساب می‌شود.`,
+      ),
+      t(
+        `Support covers ${SUPPORT_COVERS_EN}, with no limit on the number of changes during that time. New work, such as a section or feature the template does not have, is priced separately.`,
+        `پشتیبانی شامل ${SUPPORT_COVERS} است و در این مدت تعداد اصلاح‌ها محدود نیست. کار تازه، مثل بخش یا امکانی که در قالب نیست، جدا قیمت‌گذاری می‌شود.`,
+      ),
     ],
   },
   {
-    t: "محتوا و اطلاعات شما",
+    t: t("Your content and details", "محتوا و اطلاعات شما"),
     items: [
-      "متن‌ها، عکس‌ها و نام تجاری‌ای که برای سایت می‌دهید باید مال خودتان باشد یا اجازه‌ی استفاده‌اش را داشته باشید.",
-      "شماره‌ی موبایل شما فقط برای ورود به حساب و خبر دادن درباره‌ی سفارش و تیکت‌ها به کار می‌رود و در اختیار کسی قرار نمی‌گیرد.",
+      t("The texts, pictures and brand name you give us for the site must be yours, or you must have permission to use them.", "متن‌ها، عکس‌ها و نام تجاری‌ای که برای سایت می‌دهید باید مال خودتان باشد یا اجازه‌ی استفاده‌اش را داشته باشید."),
+      t(
+        "Your mobile number is used only for signing in and for news about your orders and tickets, and is never shared with anyone.",
+        "شماره‌ی موبایل شما فقط برای ورود به حساب و خبر دادن درباره‌ی سفارش و تیکت‌ها به کار می‌رود و در اختیار کسی قرار نمی‌گیرد.",
+      ),
     ],
   },
 ];
 
 export function Terms() {
+  const { t, num } = useLang();
   useEffect(() => {
-    document.title = "قوانین و بازگشت وجه | site4site";
-  }, []);
+    document.title = `${t("Terms and refunds", "قوانین و بازگشت وجه")} | site4site`;
+  }, [t]);
   return (
     <UnitPage>
-      <PageHead plate="قوانین" title="قوانین و بازگشت وجه" sub="ساده و روشن: چطور سفارش می‌دهید، چطور پرداخت می‌کنید و اگر نپسندید چه می‌شود." />
+      <PageHead
+        plate={t("Terms", "قوانین")}
+        title={t("Terms and refunds", "قوانین و بازگشت وجه")}
+        sub={t("Plain and clear: how you order, how you pay, and what happens if you don't like it.", "ساده و روشن: چطور سفارش می‌دهید، چطور پرداخت می‌کنید و اگر نپسندید چه می‌شود.")}
+      />
       <div className="tr-guard">
-        <b>سایت آماده را نپسندیدید؟ کل بیعانه برمی‌گردد.</b>
-        <span>قبل از انتشار، سایت کامل را می‌بینید و تصمیم با شماست.</span>
+        <b>{t("Don't like the finished site? The whole deposit comes back.", "سایت آماده را نپسندیدید؟ کل بیعانه برمی‌گردد.")}</b>
+        <span>{t("You see the whole site before it goes live, and the decision is yours.", "قبل از انتشار، سایت کامل را می‌بینید و تصمیم با شماست.")}</span>
       </div>
       <div className="tr-list">
-        {SECTIONS.map((s, i) => (
-          <section key={s.t} className="tr-sec">
+        {SECTIONS(t, num).map((s, i) => (
+          <section key={i} className="tr-sec">
             <h2>
-              <span aria-hidden="true">{fa(i + 1)}</span>
+              <span aria-hidden="true">{num(i + 1)}</span>
               {s.t}
             </h2>
             <ul>
@@ -79,7 +110,11 @@ export function Terms() {
         ))}
       </div>
       <p className="tr-ask">
-        سؤالی دارید؟ از <Link to="/support">پشتیبانی</Link> یا <Link to="/contact">تماس با ما</Link> بپرسید.
+        {t("Any questions? Ask in ", "سؤالی دارید؟ از ")}
+        <Link to="/support">{t("support", "پشتیبانی")}</Link>
+        {t(" or on the ", " یا ")}
+        <Link to="/contact">{t("contact page", "تماس با ما")}</Link>
+        {t(".", " بپرسید.")}
       </p>
     </UnitPage>
   );

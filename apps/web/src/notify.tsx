@@ -4,6 +4,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { api, type NoteKind, type Notes } from "./api";
 import { useAuth } from "./auth";
+import { useLang } from "./site4site/lang";
 
 const POLL_MS = 60_000;
 
@@ -66,14 +67,13 @@ export function noteTotal(n: Notes | null): number {
   return n.orders + n.tickets + n.replies.length + (a ? a.siteOrders + a.tickets + a.comments + a.users + a.waitlist : 0);
 }
 
-const faNum = (n: number) => (n > 99 ? "۹۹+" : n.toLocaleString("fa-IR"));
-
 /** A small glowing count on a menu item; nothing when zero. */
 export function Badge({ n, label }: { n: number; label?: string }) {
+  const { t, num } = useLang();
   if (n <= 0) return null;
   return (
-    <b className="nt-badge" aria-label={label ?? `${n.toLocaleString("fa-IR")} مورد تازه`}>
-      {faNum(n)}
+    <b className="nt-badge" aria-label={label ?? t(`${num(n)} new`, `${num(n)} مورد تازه`)}>
+      {n > 99 ? `${num(99)}+` : num(n)}
     </b>
   );
 }
